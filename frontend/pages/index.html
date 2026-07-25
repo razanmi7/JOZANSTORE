@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jozan Store - Destinasi Belanja Terbaik</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+  <style>
+    :root {
+      --primary:   #2563eb;
+      --secondary: #7c3aed;
+      --accent:    #06b6d4;
+      --dark:      #0f172a;
+      --dark-2:    #1e293b;
+      --bg:        #f1f5f9;
+      --text-muted:#94a3b8;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      color: var(--dark);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ══════════════════════════════
+       NAVBAR
+    ══════════════════════════════ */
+    .navbar {
+      background: rgba(15, 23, 42, 0.88) !important;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+      padding: 18px 0;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+
+
+    .btn-cart-index {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(255,255,255,0.1); border: 1.5px solid rgba(255,255,255,0.2);
+      color: white; border-radius: 50px; padding: 7px 16px;
+      font-size: 0.82rem; font-weight: 700; text-decoration: none; transition: all 0.25s;
+    }
+    .btn-cart-index:hover { background: rgba(255,255,255,0.2); color: white; }
+    .btn-cart-index .c-dot {
+      background: linear-gradient(135deg, #2563eb, #7c3aed); color: white;
+      border-radius: 50px; font-size: 0.62rem; font-weight: 800;
+      padding: 2px 7px; min-width: 18px; text-align: center;
+    }
+    .navbar-brand {
+      font-weight: 800;
+      font-size: 1.5rem;
+      letter-spacing: -1.5px;
+      background: linear-gradient(to right, #ffffff, #94a3b8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .profile-circle {
+      width: 42px; height: 42px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 1rem;
+      text-decoration: none;
+      transition: all 0.4s cubic-bezier(0.23,1,0.32,1);
+      border: 2px solid rgba(255,255,255,0.2);
+      box-shadow: 0 4px 15px rgba(37,99,235,0.3);
+    }
+    .profile-circle:hover {
+      transform: scale(1.15) rotate(5deg);
+      color: white;
+      box-shadow: 0 6px 20px rgba(37,99,235,0.5);
+    }
+
+    .btn-seller-panel {
+      border: 1.5px solid rgba(124,58,237,0.5);
+      color: #a78bfa;
+      background: rgba(124,58,237,0.1);
+      border-radius: 50px;
+      font-weight: 700;
+      font-size: 0.8rem;
+      padding: 7px 18px;
+      text-decoration: none;
+      transition: all 0.3s;
+      cursor: pointer;
+    }
+    .btn-seller-panel:hover {
+      background: linear-gradient(135deg,#7c3aed,#6d28d9);
+      color: white;
+      border-color: #7c3aed;
+      box-shadow: 0 5px 15px rgba(124,58,237,0.3);
+    }
+    .btn-nav-logout {
+      border: 1.5px solid rgba(239,68,68,0.45);
+      color: #f87171;
+      background: transparent;
+      border-radius: 50px;
+      font-weight: 700;
+      font-size: 0.8rem;
+      padding: 7px 18px;
+      transition: all 0.3s;
+      cursor: pointer;
+    }
+    .btn-nav-logout:hover {
+      background: #ef4444;
+      color: white;
+      border-color: #ef4444;
+      box-shadow: 0 5px 15px rgba(239,68,68,0.3);
+    }
+
+    /* ══════════════════════════════
+       HERO
+    ══════════════════════════════ */
+    .hero-section {
+      background:
+        radial-gradient(ellipse at 80% 20%, rgba(37,99,235,0.25) 0%, transparent 50%),
+        radial-gradient(ellipse at 20% 80%, rgba(124,58,237,0.2) 0%, transparent 50%),
+        linear-gradient(160deg, #0f172a 0%, #1e293b 60%, #0f172a 100%);
+      color: white;
+      padding: 120px 0 200px;
+      text-align: center;
+      position: relative;
+      clip-path: ellipse(160% 100% at 50% 0%);
+      overflow: hidden;
+    }
+
+    .hero-section::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(255,255,255,0.05) 1px, transparent 1px);
+      background-size: 32px 32px;
+      pointer-events: none;
+    }
+
+    .hero-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      pointer-events: none;
+      animation: floatOrb 8s ease-in-out infinite;
+    }
+    .hero-orb-1 {
+      width: 400px; height: 400px;
+      background: rgba(37,99,235,0.15);
+      top: -150px; right: -100px;
+    }
+    .hero-orb-2 {
+      width: 300px; height: 300px;
+      background: rgba(124,58,237,0.12);
+      bottom: -100px; left: -50px;
+      animation-delay: -4s;
+    }
+
+    @keyframes floatOrb {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50%       { transform: translateY(-20px) scale(1.05); }
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 50px;
+      padding: 8px 20px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.8);
+      margin-bottom: 28px;
+      backdrop-filter: blur(10px);
+      animation: fadeInDown 0.8s ease forwards;
+    }
+
+    .hero-title {
+      font-size: clamp(3rem, 8vw, 6rem);
+      font-weight: 800;
+      letter-spacing: -4px;
+      line-height: 1.0;
+      margin-bottom: 20px;
+      animation: fadeInUp 0.9s ease 0.1s both;
+    }
+
+    .hero-title .gradient-text {
+      background: linear-gradient(135deg, #60a5fa, #a78bfa, #67e8f9);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-subtitle {
+      font-size: clamp(1rem, 2vw, 1.2rem);
+      opacity: 0.65;
+      max-width: 480px;
+      margin: 0 auto 40px;
+      line-height: 1.7;
+      font-weight: 500;
+      animation: fadeInUp 0.9s ease 0.2s both;
+    }
+
+    .hero-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white;
+      border: none;
+      border-radius: 50px;
+      padding: 16px 36px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.3s;
+      box-shadow: 0 10px 30px rgba(37,99,235,0.4);
+      animation: fadeInUp 0.9s ease 0.3s both;
+      letter-spacing: 0.3px;
+    }
+    .hero-cta:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 18px 40px rgba(37,99,235,0.5);
+      color: white;
+      filter: brightness(1.1);
+    }
+
+    .hero-stats {
+      display: flex;
+      justify-content: center;
+      gap: 48px;
+      margin-top: 56px;
+      animation: fadeInUp 0.9s ease 0.4s both;
+    }
+    .hero-stat-item { text-align: center; }
+    .hero-stat-number {
+      font-size: 1.8rem;
+      font-weight: 800;
+      letter-spacing: -1px;
+      display: block;
+      background: linear-gradient(135deg, #fff, #94a3b8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-stat-label {
+      font-size: 0.72rem;
+      opacity: 0.5;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-top: 4px;
+    }
+    .hero-stat-divider {
+      width: 1px;
+      background: rgba(255,255,255,0.12);
+      align-self: stretch;
+    }
+
+    /* ══════════════════════════════
+       SECTION LABEL
+    ══════════════════════════════ */
+    .section-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-bottom: 10px;
+    }
+    .section-label::before {
+      content: '';
+      width: 24px; height: 2px;
+      background: var(--primary);
+      border-radius: 2px;
+    }
+
+    /* ══════════════════════════════
+       CATEGORY CARDS
+    ══════════════════════════════ */
+    .categories-section {
+      margin-top: -120px;
+      position: relative;
+      z-index: 10;
+      padding-bottom: 20px;
+    }
+
+    .cat-card {
+      border: none;
+      border-radius: 32px;
+      overflow: hidden;
+      position: relative;
+      height: 460px;
+      cursor: pointer;
+      transition: all 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+      box-shadow: 0 20px 45px rgba(0,0,0,0.10);
+    }
+
+    .cat-card:hover {
+      transform: translateY(-20px) scale(1.02);
+      box-shadow: 0 50px 100px rgba(0,0,0,0.22);
+    }
+
+    .cat-card img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      transition: transform 1.2s cubic-bezier(0.23,1,0.32,1), filter 0.6s;
+      filter: brightness(0.65);
+    }
+    .cat-card:hover img {
+      transform: scale(1.1);
+      filter: brightness(0.3);
+    }
+
+    .cat-overlay {
+      position: absolute;
+      bottom: 0; left: 0;
+      width: 100%;
+      padding: 36px 28px;
+      color: white;
+      background: linear-gradient(to top, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.4) 55%, transparent 100%);
+    }
+
+    .cat-number {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      opacity: 0.5;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .cat-title {
+      font-size: 1.65rem;
+      font-weight: 800;
+      letter-spacing: -0.8px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      line-height: 1.1;
+    }
+
+    .cat-subtitle {
+      font-size: 0.82rem;
+      opacity: 0;
+      line-height: 1.6;
+      transform: translateY(12px);
+      transition: all 0.4s cubic-bezier(0.23,1,0.32,1);
+      max-width: 200px;
+    }
+    .cat-card:hover .cat-subtitle {
+      transform: translateY(0);
+      opacity: 0.8;
+    }
+
+    .cat-arrow { display: none; }
+
+    .badge-promo {
+      position: absolute;
+      top: 28px; right: 28px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white;
+      padding: 8px 18px;
+      border-radius: 50px;
+      font-weight: 800;
+      font-size: 0.6rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      z-index: 10;
+      box-shadow: 0 4px 15px rgba(37,99,235,0.5);
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+
+    /* ══════════════════════════════
+       FEATURES STRIP
+    ══════════════════════════════ */
+    .features-strip {
+      background: white;
+      border-radius: 28px;
+      padding: 32px 40px;
+      margin: 60px 0;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.05);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .feature-item {
+      text-align: center;
+      padding: 8px 20px;
+      border-right: 1px solid #f1f5f9;
+      transition: transform 0.3s;
+    }
+    .feature-item:last-child { border-right: none; }
+    .feature-item:hover { transform: translateY(-3px); }
+
+    .feature-icon { font-size: 1.8rem; margin-bottom: 10px; display: block; }
+    .feature-title { font-weight: 800; font-size: 0.88rem; color: var(--dark); margin-bottom: 3px; }
+    .feature-desc  { font-size: 0.75rem; color: var(--text-muted); font-weight: 500; }
+
+    /* ══════════════════════════════
+       FOOTER
+    ══════════════════════════════ */
+    .footer {
+      background: var(--dark);
+      color: white;
+      padding: 60px 0 30px;
+      margin-top: 20px;
+    }
+
+    .footer-brand {
+      font-weight: 800;
+      font-size: 1.6rem;
+      letter-spacing: -1px;
+      background: linear-gradient(to right, #fff, #64748b);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      display: block;
+      margin-bottom: 10px;
+    }
+
+    .footer-desc {
+      font-size: 0.85rem;
+      color: #475569;
+      line-height: 1.7;
+      max-width: 280px;
+      font-weight: 500;
+    }
+
+    .footer-divider { border-color: rgba(255,255,255,0.07); margin: 40px 0 24px; }
+    .footer-copy    { font-size: 0.78rem; color: #334155; font-weight: 600; letter-spacing: 0.5px; }
+
+    /* ══════════════════════════════
+       ANIMATIONS
+    ══════════════════════════════ */
+    @keyframes fadeInDown {
+      from { opacity: 0; transform: translateY(-16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.23,1,0.32,1);
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* ══════════════════════════════
+       RESPONSIVE
+    ══════════════════════════════ */
+    @media (max-width: 768px) {
+      .hero-title { letter-spacing: -2px; }
+      .hero-stats { gap: 24px; }
+      .hero-stat-number { font-size: 1.4rem; }
+      .cat-card { height: 280px; }
+      .cat-title { font-size: 1.3rem; }
+      .features-strip { grid-template-columns: repeat(2, 1fr); gap: 20px; }
+      .feature-item { border-right: none; }
+    }
+
+    @media (max-width: 480px) {
+      .hero-stats { gap: 16px; }
+      .hero-stat-divider { display: none; }
+      .features-strip { grid-template-columns: 1fr 1fr; padding: 24px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container">
+      <a class="navbar-brand" href="#" onclick="safeNav('index.html');return false;">JOZAN STORE<span style="color:var(--primary);">.</span></a>
+      <div id="nav-auth"></div>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <div class="hero-section">
+    <div class="hero-orb hero-orb-1"></div>
+    <div class="hero-orb hero-orb-2"></div>
+    <div class="container" style="position:relative; z-index:2;">
+      <div class="hero-eyebrow">✦ New Arrivals 2026 ✦</div>
+      <h1 class="hero-title">
+        Elevate<br>
+        <span class="gradient-text">Your Style</span>
+      </h1>
+      <p class="hero-subtitle">
+        Produk terbaik untuk standar hidup modern. Dari sport hingga fashion — semua ada di sini.
+      </p>
+      <a href="#categories" class="hero-cta">Jelajahi Koleksi <span>↓</span></a>
+
+      <div class="hero-stats">
+        <div class="hero-stat-item">
+          <span class="hero-stat-number">50+</span>
+          <div class="hero-stat-label">Produk</div>
+        </div>
+        <div class="hero-stat-divider"></div>
+        <div class="hero-stat-item">
+          <span class="hero-stat-number">4</span>
+          <div class="hero-stat-label">Kategori</div>
+        </div>
+        <div class="hero-stat-divider"></div>
+        <div class="hero-stat-item">
+          <span class="hero-stat-number">100%</span>
+          <div class="hero-stat-label">Original</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CATEGORIES -->
+  <div class="categories-section" id="categories">
+    <div class="container">
+      <div class="text-center mb-5 reveal">
+        <div class="section-label">Kategori Pilihan</div>
+        <h2 style="font-size:2rem; font-weight:800; letter-spacing:-1px; background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">Temukan Koleksimu</h2>
+      </div>
+
+      <div class="row g-4 justify-content-center">
+        <div class="col-6 col-md-3 reveal" style="transition-delay:0.05s;">
+          <div class="cat-card" onclick="goToCategory('Sport')">
+            <span class="badge-promo">NEW ARRIVAL</span>
+            <img src="../assets/Football/Predator Elite FG Black Cleats.jpg" alt="Sport"
+                 onerror="this.src='https://images.unsplash.com/photo-1511886929837-399a8a11bcac?w=800'"/>
+            <div class="cat-overlay">
+              <div class="cat-number">01 / Sport</div>
+              <div class="cat-title">SPORT</div>
+              <div class="cat-subtitle">Performa tanpa batas dengan gear kualitas profesional.</div>
+            </div>
+            <div class="cat-arrow">→</div>
+          </div>
+        </div>
+
+        <div class="col-6 col-md-3 reveal" style="transition-delay:0.15s;">
+          <div class="cat-card" onclick="goToCategory('Fashion')">
+            <img src="../assets/Pakaian Formal/Jas Formal Fullblack Pria.jpg" alt="Fashion"
+                 onerror="this.src='https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=800'"/>
+            <div class="cat-overlay">
+              <div class="cat-number">02 / Fashion</div>
+              <div class="cat-title">FASHION</div>
+              <div class="cat-subtitle">Elegansi dalam setiap detail pakaian pilihan kami.</div>
+            </div>
+            <div class="cat-arrow">→</div>
+          </div>
+        </div>
+
+        <div class="col-6 col-md-3 reveal" style="transition-delay:0.25s;">
+          <div class="cat-card" onclick="goToCategory('Gadget')">
+            <img src="https://images.unsplash.com/photo-1550009158-9ebf69173e03?w=800" alt="Gadget"/>
+            <div class="cat-overlay">
+              <div class="cat-number">03 / Gadget</div>
+              <div class="cat-title">GADGET</div>
+              <div class="cat-subtitle">Teknologi masa depan untuk genggaman Anda hari ini.</div>
+            </div>
+            <div class="cat-arrow">→</div>
+          </div>
+        </div>
+
+        <div class="col-6 col-md-3 reveal" style="transition-delay:0.35s;">
+          <div class="cat-card" onclick="goToCategory('Furniture')">
+            <img src="https://images.unsplash.com/photo-1583847268964-b28dc8f51f92?w=800" alt="Furniture"/>
+            <div class="cat-overlay">
+              <div class="cat-number">04 / Furniture</div>
+              <div class="cat-title">FURNITURE</div>
+              <div class="cat-subtitle">Ubah rumah menjadi surga dengan dekorasi estetik.</div>
+            </div>
+            <div class="cat-arrow">→</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FEATURES STRIP -->
+  <div class="container reveal">
+    <div class="features-strip">
+      <div class="feature-item">
+        <span class="feature-icon">🚀</span>
+        <div class="feature-title">Pengiriman Cepat</div>
+        <div class="feature-desc">Sampai dalam 1–3 hari kerja</div>
+      </div>
+      <div class="feature-item">
+        <span class="feature-icon">🛡️</span>
+        <div class="feature-title">100% Original</div>
+        <div class="feature-desc">Garansi keaslian produk</div>
+      </div>
+      <div class="feature-item">
+        <span class="feature-icon">↩️</span>
+        <div class="feature-title">Easy Return</div>
+        <div class="feature-desc">Retur mudah 7 hari</div>
+      </div>
+      <div class="feature-item">
+        <span class="feature-icon">💳</span>
+        <div class="feature-title">Bayar Aman</div>
+        <div class="feature-desc">Berbagai metode pembayaran</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container">
+      <div class="row align-items-start">
+        <div class="col-md-5 mb-4 mb-md-0">
+          <span class="footer-brand">JOZAN STORE.</span>
+          <p class="footer-desc">
+            Destinasi belanja terpercaya untuk produk sport, fashion, gadget, dan home pilihan dengan kualitas premium.
+          </p>
+        </div>
+        <div class="col-md-7 d-flex justify-content-md-end align-items-center gap-3 flex-wrap">
+          <button onclick="goToCategory('Sport')"      class="btn btn-sm rounded-pill px-4 fw-bold" style="color:#475569;border:1px solid #1e293b;">Sport</button>
+          <button onclick="goToCategory('Fashion')"    class="btn btn-sm rounded-pill px-4 fw-bold" style="color:#475569;border:1px solid #1e293b;">Fashion</button>
+          <button onclick="goToCategory('Gadget')" class="btn btn-sm rounded-pill px-4 fw-bold" style="color:#475569;border:1px solid #1e293b;">Gadget</button>
+          <button onclick="goToCategory('Furniture')"  class="btn btn-sm rounded-pill px-4 fw-bold" style="color:#475569;border:1px solid #1e293b;">Furniture</button>
+        </div>
+      </div>
+      <hr class="footer-divider">
+      <p class="footer-copy text-center">© 2026 JOZAN STORE OFFICIAL. ALL RIGHTS RESERVED.</p>
+    </div>
+  </footer>
+
+  <script src="../js/swal-theme.js"></script>
+<script>
+    function safeNav(url) {
+      if (window.self !== window.top) window.top.location.href = url;
+      else window.location.href = url;
+    }
+
+    function goToCategory(catName) {
+      safeNav(`catalog.html?category=${catName}`);
+    }
+
+    function updateNav() {
+      const user = localStorage.getItem("userName");
+      const auth = document.getElementById("nav-auth");
+      if (user) {
+        const initial = user.charAt(0).toUpperCase();
+        const role = localStorage.getItem("role");
+        const cartUserId = localStorage.getItem('userId');
+        const cartKey = cartUserId ? `jozanCart_${cartUserId}` : 'jozanCart_guest';
+        const cartCount = JSON.parse(localStorage.getItem(cartKey) || '[]').reduce((a,c)=>a+(c.qty||1),0);
+        const sellerLink = (role === "seller" || role === "admin")
+          ? `<button onclick="safeNav('dashboard.html')" class="btn-seller-panel">🏪 Manajemen Toko</button>`
+          : "";
+        const adminLink = role === "admin"
+          ? `<button onclick="safeNav('admin.html')" class="btn-seller-panel" style="background:linear-gradient(135deg,rgba(245,158,11,.15),rgba(239,68,68,.1));border-color:rgba(245,158,11,.4);color:#d97706;">👑 Admin Panel</button>`
+          : "";
+        auth.innerHTML = `
+          <div class="d-flex align-items-center gap-3">
+            ${adminLink}
+            ${sellerLink}
+            <button onclick="safeNav('orders.html')" class="btn-nav-logout" style="background:transparent;border:1.5px solid rgba(255,255,255,.2);color:#fff;border-radius:50px;padding:7px 14px;font-size:.72rem;font-weight:800;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif">📦 Pesanan</button>
+            <button onclick="safeNav('cart.html')" class="btn-cart-index" id="cart-btn-idx">🛒 <span class="c-dot" id="cart-count-idx">${cartCount}</span></button>
+            <button onclick="safeNav('profile.html')" class="profile-circle" title="Lihat Profil">${initial}</button>
+            <button onclick="logout()" class="btn-nav-logout">LOGOUT</button>
+          </div>`;
+      } else {
+        auth.innerHTML = `
+          <button onclick="safeNav('login.html')" class="btn btn-sm rounded-pill px-4 fw-bold shadow"
+             style="background:linear-gradient(135deg,#2563eb,#7c3aed);border:none;color:white;cursor:pointer;">
+            LOGIN
+          </button>`;
+      }
+    }
+
+    function logout() {
+      Swal.fire({
+        html: `
+          <style>
+            @keyframes doorSwing { 0%{transform:rotateY(0)} 50%{transform:rotateY(-30deg)} 100%{transform:rotateY(0)} }
+            .swal-logout-icon { display:inline-block; font-size:3.2rem; animation:doorSwing .7s ease; margin-bottom:14px; }
+          </style>
+          <div style="padding:12px 0 6px; font-family:'Plus Jakarta Sans',sans-serif;">
+            <div class="swal-logout-icon">🚪</div>
+            <div style="font-size:1.2rem;font-weight:800;color:#0f172a;margin-bottom:8px;">Keluar dari Jozan Store?</div>
+            <div style="font-size:0.85rem;color:#64748b;line-height:1.5;">Sesi kamu akan diakhiri dan kamu<br>perlu login lagi untuk berbelanja.</div>
+          </div>`,
+        background: "linear-gradient(145deg, #ffffff 0%, #eef2ff 100%)",
+        showCancelButton: true,
+        confirmButtonText: "Ya, Logout",
+        cancelButtonText: "Batal",
+        confirmButtonColor: "#ef4444",
+        cancelButtonColor: "#6366f1",
+        reverseButtons: true,
+        showClass: { popup: 'animate__animated animate__fadeInDown animate__faster' },
+        customClass: {
+          popup: 'rounded-4',
+          confirmButton: 'fw-bold',
+          cancelButton: 'fw-bold',
+        }
+      }).then(r => {
+        if (r.isConfirmed) {
+          // Hapus semua data sesi — bukan cuma 3 key, supaya token lama
+          // tidak nyangkut dan tidak terbawa ke akun lain saat login ulang.
+          ['userName','isLoggedIn','role','token','userId'].forEach(k => localStorage.removeItem(k));
+          Swal.fire({
+            html: `
+              <style>
+                @keyframes waveHand { 0%,100%{transform:rotate(0deg)} 25%{transform:rotate(20deg)} 75%{transform:rotate(-10deg)} }
+                .swal-wave { display:inline-block; font-size:3.2rem; animation:waveHand .8s ease; margin-bottom:14px; }
+              </style>
+              <div style="padding:12px 0 6px; font-family:'Plus Jakarta Sans',sans-serif;">
+                <div class="swal-wave">👋</div>
+                <div style="font-size:1.2rem;font-weight:800;color:#ffffff;margin-bottom:8px;">Berhasil Logout!</div>
+                <div style="font-size:0.85rem;color:rgba(255,255,255,0.8);line-height:1.5;">Sampai jumpa lagi di Jozan Store 🛍️</div>
+              </div>`,
+            background: "linear-gradient(135deg, #6366f1 0%, #7c3aed 50%, #4f46e5 100%)",
+            timer: 1800,
+            showConfirmButton: false,
+            timerProgressBar: true,
+            customClass: { popup: 'rounded-4', timerProgressBar: 'swal-progress-light' },
+            didOpen: () => {
+              const bar = Swal.getTimerProgressBar();
+              if (bar) { bar.style.background = 'rgba(255,255,255,0.5)'; bar.style.height = '4px'; }
+            }
+          }).then(() => {
+            if (window.self !== window.top) window.top.location.reload();
+            else location.reload();
+          });
+        }
+      });
+    }
+
+    // Scroll Reveal
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(el => {
+        if (el.isIntersecting) {
+          el.target.classList.add('visible');
+          observer.unobserve(el.target);
+        }
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    updateNav();
+    (function(){
+      var u = localStorage.getItem('userId');
+      var k = u ? ('jozanCart_' + u) : 'jozanCart_guest';
+      var cart = JSON.parse(localStorage.getItem(k) || '[]');
+      var n = cart.reduce(function(a,c){return a+(c.qty||1);},0);
+      var el = document.getElementById('cart-count-idx');
+      if(el) el.textContent = n;
+    })();
+  </script>
+</body>
+</html>

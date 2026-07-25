@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pesanan Saya — Jozan Store</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="../js/swal-theme.js"></script>
+  <script src="../js/product.js"></script>
+  <script src="../js/reviews.js"></script>
+  <style>
+    :root,[data-theme="light"]{--bg:#f1f5f9;--surface:#fff;--surface-2:#f8fafc;--border:#e2e8f0;--text:#0f172a;--text-sub:#475569;--text-muted:#94a3b8;--primary:#2563eb;--secondary:#7c3aed;--success:#10b981;--danger:#ef4444;--warning:#f59e0b;--shadow:0 4px 24px rgba(0,0,0,.06);--navbar-bg:rgba(255,255,255,.92);--badge-bg:rgba(37,99,235,.08);}
+    [data-theme="dark"]{--bg:#0a0f1e;--surface:#111827;--surface-2:#1e293b;--border:#1e293b;--text:#f1f5f9;--text-sub:#94a3b8;--text-muted:#475569;--primary:#3b82f6;--secondary:#8b5cf6;--success:#10b981;--shadow:0 4px 24px rgba(0,0,0,.4);--navbar-bg:rgba(15,23,42,.95);--badge-bg:rgba(59,130,246,.12);}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    body{background:var(--bg);font-family:'Plus Jakarta Sans',sans-serif;color:var(--text);min-height:100vh}
+    .navbar{background:var(--navbar-bg);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:14px 0;position:sticky;top:0;z-index:200}
+    .navbar-brand{font-weight:900;font-size:1.25rem;letter-spacing:-1px;color:var(--text)!important;text-decoration:none}
+    .navbar-brand span{color:var(--primary)}
+    .nav-right{display:flex;align-items:center;gap:8px}
+    .btn-nav{height:36px;padding:0 14px;border-radius:50px;font-size:.75rem;font-weight:700;border:1.5px solid var(--border);background:var(--surface-2);color:var(--text-sub);text-decoration:none;display:flex;align-items:center;gap:5px;transition:all .2s;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif}
+    .btn-nav:hover{border-color:var(--primary);color:var(--primary)}
+    .btn-theme{width:36px;height:36px;border-radius:50%;background:var(--surface-2);border:1.5px solid var(--border);font-size:.88rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s}
+    .page-hero{background:linear-gradient(135deg,#1e3a8a 0%,#2563eb 50%,#7c3aed 100%);padding:40px 0 56px;position:relative;overflow:hidden}
+    .page-hero::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")}
+    .hero-title{font-size:1.9rem;font-weight:900;color:#fff;letter-spacing:-1px;margin-bottom:6px}
+    .hero-sub{font-size:.85rem;color:rgba(255,255,255,.75);font-weight:500}
+    .filter-bar{background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:65px;z-index:100}
+    .filter-tabs{display:flex;gap:0;overflow-x:auto;scrollbar-width:none}
+    .filter-tabs::-webkit-scrollbar{display:none}
+    .ftab{padding:14px 20px;font-size:.78rem;font-weight:800;color:var(--text-muted);border:none;background:none;cursor:pointer;white-space:nowrap;border-bottom:3px solid transparent;transition:all .2s;font-family:'Plus Jakarta Sans',sans-serif;display:flex;align-items:center;gap:6px}
+    .ftab.active{color:var(--primary);border-bottom-color:var(--primary)}
+    .ftab .ftab-count{background:var(--badge-bg);color:var(--primary);border-radius:50px;padding:1px 7px;font-size:.65rem;font-weight:900}
+    .ftab.active .ftab-count{background:var(--primary);color:#fff}
+    .page-wrap{padding:28px 0 80px}
+    .order-card{background:var(--surface);border-radius:20px;border:1px solid var(--border);box-shadow:var(--shadow);margin-bottom:16px;overflow:hidden;transition:box-shadow .2s}
+    .order-card:hover{box-shadow:0 8px 32px rgba(0,0,0,.1)}
+    .order-head{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--surface-2)}
+    .order-id{font-weight:900;font-size:.82rem;color:var(--text);letter-spacing:.5px}
+    .order-date{font-size:.72rem;color:var(--text-muted);font-weight:500}
+    .order-head-right{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .status-badge{display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:50px;font-size:.7rem;font-weight:800}
+    .status-menunggu{background:rgba(245,158,11,.12);color:#d97706}
+    .status-dikemas{background:rgba(59,130,246,.12);color:#2563eb}
+    .status-dikirim{background:rgba(124,58,237,.12);color:#7c3aed}
+    .status-selesai{background:rgba(16,185,129,.12);color:#059669}
+    .status-dibatalkan{background:rgba(239,68,68,.1);color:#dc2626}
+    .order-method-tag{font-size:.68rem;color:var(--text-muted);font-weight:600;background:var(--surface);border:1px solid var(--border);padding:4px 10px;border-radius:50px}
+    .order-body{padding:16px 20px}
+    .order-items{display:flex;flex-direction:column;gap:10px}
+    .order-item{display:flex;align-items:center;gap:12px}
+    .item-img{width:56px;height:56px;border-radius:12px;object-fit:cover;border:1px solid var(--border);flex-shrink:0}
+    .item-name{font-weight:700;font-size:.82rem;color:var(--text);line-height:1.4}
+    .item-meta{font-size:.7rem;color:var(--text-muted);margin-top:2px}
+    .order-more{font-size:.72rem;color:var(--text-muted);font-style:italic;padding-top:6px}
+    .order-footer{padding:14px 20px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+    .order-total{font-size:.9rem;font-weight:900;color:var(--primary)}
+    .order-total-label{font-size:.72rem;color:var(--text-muted);font-weight:600;margin-right:6px}
+    .order-actions{display:flex;gap:8px;flex-wrap:wrap}
+    .btn-action{height:34px;padding:0 14px;border-radius:50px;font-size:.72rem;font-weight:800;border:1.5px solid var(--border);background:var(--surface-2);color:var(--text-sub);cursor:pointer;transition:all .2s;font-family:'Plus Jakarta Sans',sans-serif;text-decoration:none;display:flex;align-items:center;gap:5px}
+    .btn-action:hover{border-color:var(--primary);color:var(--primary)}
+    .btn-action.primary{background:var(--primary);color:#fff;border-color:var(--primary);box-shadow:0 4px 12px rgba(37,99,235,.25)}
+    .btn-action.primary:hover{background:#1d4ed8;color:#fff}
+    .btn-action.danger{border-color:var(--danger);color:var(--danger)}
+    .btn-action.danger:hover{background:rgba(239,68,68,.08)}
+    .btn-action.star{border-color:#f59e0b;color:#d97706;background:rgba(245,158,11,.06)}
+    .btn-action.star:hover{background:rgba(245,158,11,.15)}
+    .btn-action.rated{border-color:var(--success);color:var(--success);background:rgba(16,185,129,.06);cursor:default;pointer-events:none}
+
+    /* TRACK MODAL */
+    .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(6px);z-index:900;display:none;align-items:flex-end;justify-content:center}
+    .modal-overlay.show{display:flex}
+    .modal-sheet{background:var(--surface);border-radius:28px 28px 0 0;width:100%;max-width:600px;padding:0;max-height:92vh;overflow-y:auto;animation:slideUp .3s cubic-bezier(.4,0,.2,1)}
+    @keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+    .modal-handle{width:40px;height:4px;background:var(--border);border-radius:50px;margin:12px auto 0}
+    .modal-head{padding:18px 24px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--surface);z-index:1}
+    .modal-title{font-weight:900;font-size:1rem;letter-spacing:-.5px}
+    .btn-close-modal{width:32px;height:32px;border-radius:50%;background:var(--surface-2);border:1px solid var(--border);font-size:.85rem;cursor:pointer;display:flex;align-items:center;justify-content:center}
+    .modal-body{padding:20px 24px 32px}
+    .track-header{background:linear-gradient(135deg,var(--primary),var(--secondary));border-radius:16px;padding:18px 20px;color:#fff;margin-bottom:24px}
+    .track-order-id{font-size:.7rem;opacity:.75;font-weight:600;margin-bottom:4px}
+    .track-status-big{font-size:1.1rem;font-weight:900;margin-bottom:4px}
+    .track-eta{font-size:.78rem;opacity:.8}
+    .timeline{position:relative;padding-left:32px}
+    .timeline::before{content:'';position:absolute;left:10px;top:8px;bottom:8px;width:2px;background:var(--border)}
+    .tl-item{position:relative;margin-bottom:24px}
+    .tl-dot{position:absolute;left:-32px;top:2px;width:20px;height:20px;border-radius:50%;border:2px solid var(--border);background:var(--surface-2);display:flex;align-items:center;justify-content:center;font-size:.6rem}
+    .tl-item.done .tl-dot{background:var(--success);border-color:var(--success);color:#fff}
+    .tl-item.active .tl-dot{background:var(--primary);border-color:var(--primary);color:#fff;box-shadow:0 0 0 4px rgba(37,99,235,.2);animation:pulse 1.5s infinite}
+    @keyframes pulse{0%,100%{box-shadow:0 0 0 4px rgba(37,99,235,.2)}50%{box-shadow:0 0 0 8px rgba(37,99,235,.08)}}
+    .tl-label{font-weight:800;font-size:.82rem;color:var(--text)}
+    .tl-item.pending .tl-label{color:var(--text-muted)}
+    .tl-desc{font-size:.72rem;color:var(--text-muted);margin-top:3px}
+    .tl-time{font-size:.68rem;color:var(--text-muted);margin-top:2px;font-weight:600}
+    .detail-section{margin-bottom:22px}
+    .detail-section-title{font-size:.68rem;font-weight:800;color:var(--text-muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:12px}
+    .detail-item-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
+    .detail-item-row:last-child{border-bottom:none}
+    .detail-img{width:50px;height:50px;border-radius:10px;object-fit:cover;border:1px solid var(--border);flex-shrink:0}
+    .detail-name{font-weight:700;font-size:.8rem;color:var(--text)}
+    .detail-meta{font-size:.68rem;color:var(--text-muted)}
+    .detail-price{font-weight:800;font-size:.8rem;color:var(--primary);margin-left:auto;flex-shrink:0}
+    .addr-box{background:var(--surface-2);border:1px solid var(--border);border-radius:14px;padding:14px 16px}
+    .addr-name{font-weight:800;font-size:.85rem;margin-bottom:4px}
+    .addr-phone{font-size:.75rem;color:var(--text-muted);margin-bottom:8px}
+    .addr-text{font-size:.78rem;color:var(--text-sub);line-height:1.7}
+    .sum-row2{display:flex;justify-content:space-between;font-size:.8rem;color:var(--text-sub);font-weight:600;margin-bottom:8px}
+    .sum-row2.total{font-weight:900;font-size:.95rem;color:var(--primary);border-top:1px solid var(--border);padding-top:12px;margin-top:4px}
+
+    /* RATING POPUP */
+    .rating-overlay{position:fixed;inset:0;background:rgba(0,0,0,.65);backdrop-filter:blur(8px);z-index:999;display:none;align-items:center;justify-content:center;padding:20px}
+    .rating-overlay.show{display:flex}
+    .rating-box{background:var(--surface);border-radius:24px;width:100%;max-width:440px;overflow:hidden;box-shadow:0 32px 80px rgba(0,0,0,.3);animation:popIn .3s cubic-bezier(.34,1.3,.64,1)}
+    @keyframes popIn{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:scale(1)}}
+    .rating-box-head{background:linear-gradient(135deg,#f59e0b,#d97706);padding:20px 24px}
+    .rating-box-title{font-weight:900;font-size:1.05rem;color:#fff;margin-bottom:2px}
+    .rating-box-sub{font-size:.75rem;color:rgba(255,255,255,.8)}
+    .rating-box-body{padding:22px 24px 24px;max-height:70vh;overflow-y:auto}
+    .rating-loading{text-align:center;padding:30px;color:var(--text-muted);font-size:.85rem}
+    .rating-item-block{margin-bottom:4px}
+    .rating-item-divider{border:none;border-top:1px solid var(--border);margin:20px 0}
+    .rating-item-note{font-size:.78rem;color:var(--text-muted);background:var(--surface-2);border:1px dashed var(--border);border-radius:12px;padding:12px 14px;margin-bottom:4px}
+    .rating-item-done{color:#10b981;border-color:#10b981;border-style:solid;background:rgba(16,185,129,.06)}
+    .rating-product-row{display:flex;align-items:center;gap:12px;background:var(--surface-2);border:1px solid var(--border);border-radius:14px;padding:12px 14px;margin-bottom:20px}
+    .rating-product-img{width:48px;height:48px;border-radius:10px;object-fit:cover;border:1px solid var(--border);flex-shrink:0}
+    .rating-product-name{font-weight:700;font-size:.84rem;color:var(--text)}
+    .rating-product-extra{font-size:.7rem;color:var(--text-muted);margin-top:2px}
+    .star-section-label{font-size:.68rem;font-weight:800;color:var(--text-muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px}
+    .star-row{display:flex;gap:6px;margin-bottom:8px}
+    .star-btn{font-size:2.2rem;line-height:1;background:none;border:none;cursor:pointer;transition:transform .12s;padding:2px;user-select:none}
+    .star-btn:hover{transform:scale(1.25)}
+    .star-hint{font-size:.75rem;font-weight:700;color:#d97706;min-height:20px;margin-bottom:18px}
+    .rating-label{font-size:.68rem;font-weight:800;color:var(--text-muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px}
+    .rating-textarea{width:100%;background:var(--surface-2);border:1.5px solid var(--border);border-radius:12px;padding:11px 14px;color:var(--text);font-family:'Plus Jakarta Sans',sans-serif;font-size:.84rem;outline:none;resize:none;height:88px;transition:border-color .2s,box-shadow .2s}
+    .rating-textarea:focus{border-color:#f59e0b;box-shadow:0 0 0 3px rgba(245,158,11,.12)}
+    .rating-textarea::placeholder{color:var(--text-muted)}
+    .rating-char{font-size:.65rem;color:var(--text-muted);text-align:right;margin-top:4px;margin-bottom:18px}
+    .rating-btn-row{display:flex;gap:10px}
+    .btn-rating-cancel{flex:1;padding:11px;border-radius:12px;border:1.5px solid var(--border);background:var(--surface-2);color:var(--text-sub);font-family:'Plus Jakarta Sans',sans-serif;font-size:.82rem;font-weight:700;cursor:pointer;transition:all .2s}
+    .btn-rating-cancel:hover{border-color:var(--text-muted);color:var(--text)}
+    .btn-rating-submit{flex:2;padding:11px;border-radius:12px;border:none;background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;font-family:'Plus Jakarta Sans',sans-serif;font-size:.85rem;font-weight:800;cursor:pointer;transition:all .2s;box-shadow:0 4px 14px rgba(245,158,11,.35)}
+    .btn-rating-submit:hover:not(:disabled){filter:brightness(1.06);transform:translateY(-1px)}
+    .btn-rating-submit:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+
+    /* RATING RESULT (di bawah produk) */
+    .rating-result{display:flex;align-items:flex-start;gap:10px;background:rgba(245,158,11,.07);border:1.5px solid rgba(245,158,11,.22);border-radius:14px;padding:12px 14px;margin-top:12px}
+    .rating-result-stars{font-size:1rem;white-space:nowrap;flex-shrink:0}
+    .rating-result-right{flex:1;min-width:0}
+    .rating-result-label{font-size:.68rem;font-weight:800;color:#d97706;margin-bottom:2px}
+    .rating-result-comment{font-size:.78rem;color:var(--text-sub);font-style:italic;word-break:break-word}
+
+    /* OTHER */
+    .empty-state{text-align:center;padding:80px 20px}
+    .empty-icon{font-size:4rem;margin-bottom:16px}
+    .empty-title{font-weight:900;font-size:1.3rem;letter-spacing:-.5px;margin-bottom:8px}
+    .empty-sub{font-size:.85rem;color:var(--text-muted);margin-bottom:28px;line-height:1.6}
+    .btn-shop{background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;border:none;border-radius:50px;padding:13px 32px;font-weight:800;font-size:.88rem;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;text-decoration:none;display:inline-block;box-shadow:0 6px 20px rgba(37,99,235,.3);transition:all .25s}
+    .btn-shop:hover{transform:translateY(-2px);color:#fff}
+    .confirm-banner{background:linear-gradient(135deg,rgba(16,185,129,.08),rgba(5,150,105,.04));border:1.5px solid rgba(16,185,129,.25);border-radius:14px;padding:14px 16px;display:flex;align-items:center;gap:12px;margin-top:14px}
+    .confirm-banner-text{font-size:.78rem;color:var(--text-sub);font-weight:600;flex:1;line-height:1.5}
+    .btn-terima{background:#059669;color:#fff;border:none;border-radius:10px;padding:9px 16px;font-size:.75rem;font-weight:800;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;white-space:nowrap;flex-shrink:0}
+    .btn-terima:hover{background:#047857}
+    .search-wrap{position:relative;margin-bottom:20px}
+    .search-input{width:100%;background:var(--surface);border:1.5px solid var(--border);border-radius:50px;padding:11px 16px 11px 42px;font-family:'Plus Jakarta Sans',sans-serif;font-size:.85rem;color:var(--text);outline:none;transition:border-color .2s}
+    .search-input:focus{border-color:var(--primary)}
+    .search-icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:.9rem;pointer-events:none}
+    .loading{text-align:center;padding:60px 20px;color:var(--text-muted);font-size:.9rem}
+    @media(max-width:576px){.order-head{gap:8px}.order-head-right{width:100%}.hero-title{font-size:1.5rem}.modal-sheet{border-radius:24px 24px 0 0}}
+
+    /* ── RATING SUCCESS TOAST (custom, sesuai tema Jozan Store) ── */
+    .rating-success-toast{
+      position:fixed;bottom:28px;right:24px;z-index:99999;
+      display:flex;align-items:flex-start;gap:14px;
+      background:linear-gradient(135deg,#1e1b4b,#312e81);
+      border:1px solid rgba(129,140,248,.3);
+      border-radius:18px;padding:16px 18px 16px 20px;
+      box-shadow:0 20px 50px rgba(0,0,0,.4),0 0 0 1px rgba(129,140,248,.1);
+      max-width:360px;
+      opacity:0;transform:translateX(120%) scale(.95);
+      transition:all .4s cubic-bezier(.34,1.3,.64,1);
+    }
+    .rating-success-toast.show{opacity:1;transform:translateX(0) scale(1)}
+    .rating-success-toast.hide{opacity:0;transform:translateX(40px) scale(.95)}
+    .rst-icon{font-size:1.15rem;flex-shrink:0;letter-spacing:1px;filter:drop-shadow(0 2px 6px rgba(245,158,11,.4));padding-top:2px}
+    .rst-body{flex:1;min-width:0}
+    .rst-title{
+      font-weight:800;font-size:.92rem;margin-bottom:3px;
+      background:linear-gradient(135deg,#818cf8,#c084fc);
+      -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+    }
+    .rst-msg{font-size:.78rem;color:rgba(255,255,255,.65);line-height:1.45}
+    .rst-close{
+      background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);
+      color:rgba(255,255,255,.6);width:22px;height:22px;border-radius:50%;
+      font-size:.65rem;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;
+      transition:all .2s;
+    }
+    .rst-close:hover{background:rgba(255,255,255,.15);color:#fff}
+    @media(max-width:576px){.rating-success-toast{right:16px;left:16px;bottom:20px;max-width:none}}
+  </style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="container">
+    <a class="navbar-brand" href="index.html">JOZANSTORE<span>.</span></a>
+    <div class="nav-right">
+      <a class="btn-nav" href="catalog.html">🛍️ Belanja</a>
+      <a class="btn-nav" href="profile.html">👤 Profil</a>
+      <button class="btn-theme" id="themeBtn" onclick="toggleTheme()">🌙</button>
+    </div>
+  </div>
+</nav>
+
+<div class="page-hero">
+  <div class="container">
+    <div class="hero-title">📦 Pesanan Saya</div>
+    <div class="hero-sub">Lacak & kelola semua pesananmu di sini</div>
+  </div>
+</div>
+
+<div class="filter-bar">
+  <div class="container">
+    <div class="filter-tabs" id="filterTabs"></div>
+  </div>
+</div>
+
+<div class="page-wrap">
+  <div class="container">
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="text" class="search-input" id="searchInput" placeholder="Cari nomor pesanan atau nama produk..." oninput="renderOrders()">
+    </div>
+    <div id="ordersRoot"><div class="loading">⏳ Memuat pesanan...</div></div>
+  </div>
+</div>
+
+<!-- Track Modal -->
+<div class="modal-overlay" id="trackModal" onclick="closeModal(event)">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-head">
+      <div class="modal-title" id="modalTitle">Detail Pesanan</div>
+      <button class="btn-close-modal" onclick="closeTrackModal()">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<!-- Rating Popup -->
+<div class="rating-overlay" id="ratingOverlay">
+  <div class="rating-box" id="ratingBox">
+    <div class="rating-box-head">
+      <div class="rating-box-title">⭐ Beri Rating Pesanan</div>
+      <div class="rating-box-sub" id="ratingOrderLabel">—</div>
+    </div>
+    <div class="rating-box-body" id="ratingBoxBody"></div>
+  </div>
+</div>
+
+<script>
+
+
+/* ── THEME ── */
+function toggleTheme(){const h=document.documentElement,n=h.getAttribute('data-theme')==='dark'?'light':'dark';h.setAttribute('data-theme',n);localStorage.setItem('theme',n);document.getElementById('themeBtn').textContent=n==='dark'?'☀️':'🌙';}
+(function(){const t=localStorage.getItem('theme')||'light';document.documentElement.setAttribute('data-theme',t);document.addEventListener('DOMContentLoaded',()=>{const b=document.getElementById('themeBtn');if(b)b.textContent=t==='dark'?'☀️':'🌙';});})();
+
+/* ── AUTH GUARD ── */
+(function(){if(localStorage.getItem('isLoggedIn')!=='true'){localStorage.setItem('redirectAfterLogin','orders.html');window.location.href='login.html';}})();
+
+const fixImg = s => !s?'https://placehold.co/56x56/e2e8f0/94a3b8?text=J':s.startsWith('http')||s.startsWith('../')?s:'../'+s;
+
+const STATUS_CONFIG = {
+  menunggu_konfirmasi: {label:'Menunggu Konfirmasi Pembayaran', icon:'🕐', cls:'status-menunggu'},
+  menunggu:   {label:'Pesanan Diterima',   icon:'⏳',cls:'status-menunggu'},
+  dikemas:    {label:'Sedang Dikemas',     icon:'📦',cls:'status-dikemas'},
+  dikirim:    {label:'Dalam Pengiriman',   icon:'🚚',cls:'status-dikirim'},
+  selesai:    {label:'Selesai',            icon:'✅',cls:'status-selesai'},
+  dibatalkan: {label:'Dibatalkan',         icon:'❌',cls:'status-dibatalkan'},
+};
+
+const FILTER_TABS = [
+  {key:'semua',label:'Semua'},{key:'menunggu',label:'Menunggu'},{key:'dikemas',label:'Dikemas'},
+  {key:'dikirim',label:'Dikirim'},{key:'selesai',label:'Selesai'},
+  {key:'dibatalkan',label:'Dibatalkan'},
+];
+
+const STAR_HINTS = ['','😞 Sangat Buruk','😕 Buruk','😐 Cukup','😊 Bagus','🤩 Luar Biasa!'];
+
+let activeFilter = 'semua';
+let allOrders    = [];
+let activeRatingOrderId = null;
+
+/* ── RATING — sekarang per-produk via API reviews, bukan localStorage per-order lagi ── */
+
+function fmtDate(iso){
+  if(!iso) return '—';
+  return new Date(iso).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+}
+
+async function fetchOrdersFromAPI(){
+  const token = localStorage.getItem('token');
+  if(!token) return null;
+  try{
+    const res = await fetch(`${API}/orders`,{headers:{'Authorization':`Bearer ${token}`}});
+    if(!res.ok) return null;
+    return await res.json();
+  }catch(err){ return null; }
+}
+
+function normalizeAPIOrder(o){
+  return {
+    id:o.orderNumber, date:o.createdAt, status:o.status,
+    total:Number(o.total), subtotal:Number(o.total),
+    shipping:o.shippingMethod, method:o.paymentMethod,
+    name:o.rcvName, phone:o.rcvPhone, address:o.rcvAddress,
+    city:o.rcvCity, postal:o.rcvPostal, note:o.rcvNote,
+    items:(o.OrderItems||[]).map(i=>({productId:i.productId,name:i.productName,image:i.productImage,price:Number(i.price),qty:i.qty})),
+    statusHistory:[{status:o.status,label:STATUS_CONFIG[o.status]?.label||o.status,time:o.createdAt}],
+  };
+}
+
+function getLocalOrders(){
+  const uKey = (localStorage.getItem('userName')||'').toLowerCase().replace(/\s+/g,'_');
+  return JSON.parse(localStorage.getItem('jozanOrders')||'{}')[uKey]||[];
+}
+function saveLocalOrders(orders){
+  const uKey = (localStorage.getItem('userName')||'').toLowerCase().replace(/\s+/g,'_');
+  const all  = JSON.parse(localStorage.getItem('jozanOrders')||'{}');
+  all[uKey]  = orders;
+  localStorage.setItem('jozanOrders', JSON.stringify(all));
+}
+
+async function loadOrders(){
+  const apiOrders = await fetchOrdersFromAPI();
+  if(apiOrders && Array.isArray(apiOrders)){
+    const apiIds    = new Set(apiOrders.map(o=>o.orderNumber));
+    const localOnly = getLocalOrders().filter(o=>!apiIds.has(o.id));
+    allOrders = [...apiOrders.map(normalizeAPIOrder), ...localOnly];
+  } else {
+    allOrders = getLocalOrders();
+  }
+
+  renderTabs();
+  renderOrders();
+}
+
+function getTimelineSteps(order){
+  if(order.status==='dibatalkan') return [{key:'dibatalkan',label:'Pesanan Dibatalkan',desc:'Pesanan ini telah dibatalkan',state:'active'}];
+
+  if(order.status==='menunggu_konfirmasi'){
+    return [{key:'menunggu_konfirmasi',label:'Menunggu Konfirmasi Pembayaran',desc:'Tim kami sedang memverifikasi pembayaranmu (estimasi 1x24 jam)',state:'active'}];
+  }
+
+  const statusOrder = ['menunggu','dikemas','dikirim','selesai'];
+  const currentIdx  = statusOrder.indexOf(order.status);
+  const steps = [
+    {key:'menunggu',label:'Pesanan Diterima',  desc:'Pesanan berhasil dibuat'},
+    {key:'dikemas', label:'Sedang Dikemas',    desc:'Produk sedang disiapkan oleh seller'},
+    {key:'dikirim', label:'Dalam Pengiriman',  desc:`Paket dikirim via ${order.shipping||'JNE REG'}`},
+    {key:'selesai', label:'Pesanan Selesai',   desc:'Paket telah diterima. Terima kasih!'},
+  ];
+  return steps.map((s,i)=>({...s,state:i<currentIdx?'done':i===currentIdx?'active':'pending',time:order.statusHistory?.find(h=>h.status===s.key)?.time||null}));
+}
+
+function renderTabs(){
+  const counts = {};
+  allOrders.forEach(o=>{counts[o.status]=(counts[o.status]||0)+1;});
+  document.getElementById('filterTabs').innerHTML = FILTER_TABS.map(t=>{
+    const cnt = t.key==='semua'
+      ? allOrders.length
+      : t.key==='menunggu'
+        ? (counts['menunggu']||0)+(counts['menunggu_konfirmasi']||0)
+        : (counts[t.key]||0);
+    return `<button class="ftab${activeFilter===t.key?' active':''}" onclick="setFilter('${t.key}')">${t.label}${cnt>0?`<span class="ftab-count">${cnt}</span>`:''}</button>`;
+  }).join('');
+}
+
+function setFilter(key){activeFilter=key;renderTabs();renderOrders();}
+
+function renderOrders(){
+  const root  = document.getElementById('ordersRoot');
+  const query = document.getElementById('searchInput').value.toLowerCase().trim();
+  let orders  = [...allOrders];
+  if(activeFilter==='menunggu') orders=orders.filter(o=>o.status==='menunggu'||o.status==='menunggu_konfirmasi');
+  else if(activeFilter!=='semua') orders=orders.filter(o=>o.status===activeFilter);
+  if(query) orders=orders.filter(o=>(o.id||'').toLowerCase().includes(query)||(o.items||[]).some(i=>(i.name||'').toLowerCase().includes(query)));
+
+  if(!orders.length){
+    root.innerHTML=`<div class="empty-state"><div class="empty-icon">${activeFilter==='semua'?'📭':'🔍'}</div><div class="empty-title">${activeFilter==='semua'?'Belum ada pesanan':'Tidak ada pesanan'}</div><div class="empty-sub">${activeFilter==='semua'?'Yuk mulai belanja!':'Tidak ada pesanan dengan status ini.'}</div>${activeFilter==='semua'?`<a href="catalog.html" class="btn-shop">🛍️ Mulai Belanja</a>`:''}</div>`;
+    return;
+  }
+
+  root.innerHTML = orders.map(order=>{
+    const sc       = STATUS_CONFIG[order.status]||STATUS_CONFIG.dikemas;
+    const shown    = (order.items||[]).slice(0,2);
+    const extra    = (order.items||[]).length-2;
+    const isSelesai  = order.status==='selesai';
+    const isDikirim  = order.status==='dikirim';
+
+    const itemsHtml = shown.map(i=>`
+      <div class="order-item">
+        <img class="item-img" src="${fixImg(i.image)}" onerror="this.src='https://placehold.co/56x56/e2e8f0/94a3b8?text=J'">
+        <div style="flex:1;min-width:0">
+          <div class="item-name">${i.name||'Produk'}</div>
+          <div class="item-meta">x${i.qty||1} · Rp ${((i.price||0)*(i.qty||1)).toLocaleString('id-ID')}</div>
+        </div>
+      </div>`).join('');
+
+    const confirmBanner = isDikirim ? `
+      <div class="confirm-banner">
+        <div>📬</div>
+        <div class="confirm-banner-text">Sudah terima paketnya? Konfirmasi agar pesanan selesai.</div>
+        <button class="btn-terima" onclick="konfirmasiTerima('${order.id}')">Sudah Terima</button>
+      </div>` : '';
+
+    const cancelBtn = order.status!=='dibatalkan'&&order.status!=='selesai'
+      ? `<button class="btn-action danger" onclick="batalPesanan('${order.id}')">✕ Batalkan</button>` : '';
+
+    const ratingBtn = isSelesai
+      ? `<button class="btn-action star" onclick="openRatingPopup('${order.id}')">⭐ Beri Rating</button>`
+      : '';
+
+    return `
+      <div class="order-card" id="card-${order.id}">
+        <div class="order-head">
+          <div>
+            <div class="order-id">📦 ${order.id}</div>
+            <div class="order-date">${fmtDate(order.date)}</div>
+          </div>
+          <div class="order-head-right">
+            <span class="order-method-tag">💳 ${order.method||'—'}</span>
+            <span class="status-badge ${sc.cls}">${sc.icon} ${sc.label}</span>
+          </div>
+        </div>
+        <div class="order-body">
+          <div class="order-items">${itemsHtml}</div>
+          ${extra>0?`<div class="order-more">+${extra} produk lainnya</div>`:''}
+          ${confirmBanner}
+        </div>
+        <div class="order-footer">
+          <div>
+            <span class="order-total-label">Total</span>
+            <span class="order-total">Rp ${(order.total||0).toLocaleString('id-ID')}</span>
+          </div>
+          <div class="order-actions">
+            ${cancelBtn}
+            ${ratingBtn}
+            <button class="btn-action primary" onclick="openTrackModal('${order.id}')">🔍 Lacak Pesanan</button>
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+/* ── TRACK MODAL ── */
+function openTrackModal(orderId){
+  const order = allOrders.find(o=>o.id===orderId);
+  if(!order) return;
+  const sc    = STATUS_CONFIG[order.status]||STATUS_CONFIG.dikemas;
+  const steps = getTimelineSteps(order);
+  const timelineHtml = steps.map(s=>`
+    <div class="tl-item ${s.state}">
+      <div class="tl-dot">${s.state==='done'?'✓':s.state==='active'?'●':''}</div>
+      <div class="tl-label">${s.label}</div>
+      <div class="tl-desc">${s.desc}</div>
+      ${s.time?`<div class="tl-time">🕐 ${fmtDate(s.time)}</div>`:''}
+    </div>`).join('');
+  const itemsHtml = (order.items||[]).map(i=>`
+    <div class="detail-item-row">
+      <img class="detail-img" src="${fixImg(i.image)}" onerror="this.src='https://placehold.co/50x50/e2e8f0/94a3b8?text=J'">
+      <div style="flex:1;min-width:0"><div class="detail-name">${i.name||'Produk'}</div><div class="detail-meta">Qty: ${i.qty||1}</div></div>
+      <div class="detail-price">Rp ${((i.price||0)*(i.qty||1)).toLocaleString('id-ID')}</div>
+    </div>`).join('');
+  const etaMap={menunggu:'—',dikemas:'2–3 hari kerja',dikirim:'Hari ini s/d besok',selesai:'Sudah diterima',dibatalkan:'—'};
+  document.getElementById('modalTitle').textContent=`Pesanan ${order.id}`;
+  document.getElementById('modalBody').innerHTML=`
+    <div class="track-header">
+      <div class="track-order-id">No. Pesanan</div>
+      <div class="track-status-big">${sc.icon} ${sc.label}</div>
+      <div class="track-eta">Estimasi: ${etaMap[order.status]||'—'} · ${order.shipping||'JNE REG'}</div>
+    </div>
+    <div class="detail-section"><div class="detail-section-title">📍 Lacak Pengiriman</div><div class="timeline">${timelineHtml}</div></div>
+    <div class="detail-section"><div class="detail-section-title">🛍️ Produk (${(order.items||[]).length} item)</div>${itemsHtml}</div>
+    <div class="detail-section">
+      <div class="detail-section-title">📍 Alamat Pengiriman</div>
+      <div class="addr-box">
+        <div class="addr-name">${order.name||'—'}</div>
+        <div class="addr-phone">📞 ${order.phone||'—'}</div>
+        <div class="addr-text">${order.address||'—'}${order.city?', '+order.city:''}${order.postal?' '+order.postal:''}${order.note?`<br><em style="color:var(--text-muted)">Catatan: ${order.note}</em>`:''}</div>
+      </div>
+    </div>
+    <div class="detail-section">
+      <div class="detail-section-title">💰 Ringkasan Pembayaran</div>
+      <div class="sum-row2"><span>Subtotal</span><span>Rp ${(order.subtotal||order.total||0).toLocaleString('id-ID')}</span></div>
+      <div class="sum-row2"><span>Ongkos Kirim</span><span style="color:var(--success);font-weight:800">GRATIS</span></div>
+      <div class="sum-row2"><span>Metode Bayar</span><span>${order.method||'—'}</span></div>
+      <div class="sum-row2 total"><span>Total</span><span>Rp ${(order.total||0).toLocaleString('id-ID')}</span></div>
+    </div>
+    ${order.status==='dikirim'?`
+    <div style="padding:16px;background:linear-gradient(135deg,rgba(16,185,129,.08),rgba(5,150,105,.04));border:1.5px solid rgba(16,185,129,.25);border-radius:14px">
+      <div style="font-weight:800;font-size:.85rem;margin-bottom:8px">📬 Sudah terima paketnya?</div>
+      <div style="font-size:.75rem;color:var(--text-muted);margin-bottom:12px">Konfirmasi penerimaan agar pesanan otomatis selesai.</div>
+      <button class="btn-action primary" style="width:100%;justify-content:center;height:42px" onclick="konfirmasiTerima('${order.id}')">✅ Konfirmasi Sudah Terima</button>
+    </div>`:''}`;
+  document.getElementById('trackModal').classList.add('show');
+  document.body.style.overflow='hidden';
+}
+
+function closeModal(e){if(e.target.id==='trackModal')closeTrackModal();}
+function closeTrackModal(){document.getElementById('trackModal').classList.remove('show');document.body.style.overflow='';}
+
+/* ── RATING POPUP (per-produk, multi-item dalam satu order) ── */
+async function openRatingPopup(orderId){
+  const order = allOrders.find(o=>o.id===orderId);
+  if(!order) return;
+  activeRatingOrderId = orderId;
+
+  document.getElementById('ratingOrderLabel').textContent = orderId;
+  document.getElementById('ratingBoxBody').innerHTML = `<div class="rating-loading">Memuat status ulasan...</div>`;
+  document.getElementById('ratingOverlay').classList.add('show');
+  document.body.style.overflow = 'hidden';
+
+  const items = order.items || [];
+
+  // Cek status ulasan tiap item secara paralel
+  const statuses = await Promise.all(items.map(async (item) => {
+    if (!item.productId) return { item, canReview: false, reason: 'no_product_id' };
+    const state = await checkCanReview(item.productId);
+    return { item, ...state };
+  }));
+
+  document.getElementById('ratingBoxBody').innerHTML = statuses.map((s) => {
+    const item = s.item;
+    const pid = item.productId;
+    const productRow = `
+      <div class="rating-product-row">
+        <img class="rating-product-img" src="${fixImg(item.image)}" onerror="this.src='https://placehold.co/48x48/e2e8f0/94a3b8?text=J'">
+        <div>
+          <div class="rating-product-name">${item.name||'Produk'}</div>
+        </div>
+      </div>`;
+
+    if (s.reason === 'no_product_id') {
+      return `<div class="rating-item-block">
+        ${productRow}
+        <div class="rating-item-note">⚠️ Produk ini berasal dari pesanan lama dan tidak bisa diulas lagi.</div>
+      </div>`;
+    }
+    if (s.reason === 'already_reviewed') {
+      return `<div class="rating-item-block">
+        ${productRow}
+        <div class="rating-item-note rating-item-done">✅ Kamu sudah memberi ulasan untuk produk ini.</div>
+      </div>`;
+    }
+    if (!s.canReview) {
+      return `<div class="rating-item-block">
+        ${productRow}
+        <div class="rating-item-note">Produk ini belum bisa diulas.</div>
+      </div>`;
+    }
+
+    return `<div class="rating-item-block" data-product-id="${pid}">
+      ${productRow}
+      <div class="star-section-label">Pilih Rating Bintang</div>
+      <div class="star-row" id="starRow-${pid}">
+        ${[1,2,3,4,5].map(n=>`<button type="button" class="star-btn" id="star-${pid}-${n}" onclick="selectOrderRatingStar(${pid},${n})">☆</button>`).join('')}
+      </div>
+      <div class="star-hint" id="starHint-${pid}">Tap bintang untuk memberi rating</div>
+      <div class="rating-label">Komentar</div>
+      <textarea class="rating-textarea" id="ratingComment-${pid}" placeholder="Bagaimana pengalaman belanjamu? (min. 10 karakter)" maxlength="300" oninput="document.getElementById('ratingCharCount-${pid}').textContent=this.value.length"></textarea>
+      <div class="rating-char"><span id="ratingCharCount-${pid}">0</span>/300</div>
+    </div>`;
+  }).join('<hr class="rating-item-divider">') + `
+    <div class="rating-btn-row">
+      <button class="btn-rating-cancel" onclick="closeRatingPopup()">Tutup</button>
+      <button class="btn-rating-submit" id="submitRatingBtn" onclick="submitRating()">Kirim Rating</button>
+    </div>`;
+
+  // Simpan state rating per productId supaya submitRating tahu rating mana yang diisi
+  activeRatingStars = {};
+}
+
+let activeRatingStars = {};
+
+function selectOrderRatingStar(productId, n){
+  activeRatingStars[productId] = n;
+  for(let i=1;i<=5;i++){
+    const el = document.getElementById(`star-${productId}-${i}`);
+    if(el) el.textContent = i<=n ? '⭐' : '☆';
+  }
+  const hint = document.getElementById(`starHint-${productId}`);
+  if(hint) hint.textContent = STAR_HINTS[n]||'';
+}
+
+function closeRatingPopup(){
+  document.getElementById('ratingOverlay').classList.remove('show');
+  document.body.style.overflow = '';
+  activeRatingOrderId = null;
+  activeRatingStars = {};
+}
+
+async function submitRating(){
+  const blocks = document.querySelectorAll('.rating-item-block[data-product-id]');
+  const toSubmit = [];
+
+  blocks.forEach((block) => {
+    const productId = block.dataset.productId;
+    const star = activeRatingStars[productId];
+    const comment = (document.getElementById(`ratingComment-${productId}`)?.value || '').trim();
+    if (star && comment.length >= 10) {
+      toSubmit.push({ productId, rating: star, comment });
+    }
+  });
+
+  if (toSubmit.length === 0) {
+    Swal.fire({ icon: 'warning', title: 'Belum ada rating diisi', text: 'Pilih bintang dan tulis komentar minimal 10 karakter untuk minimal satu produk.', confirmButtonColor: '#2563eb' });
+    return;
+  }
+
+  const btn = document.getElementById('submitRatingBtn');
+  if (btn) { btn.disabled = true; btn.textContent = 'Mengirim...'; }
+
+  const token = localStorage.getItem('token');
+  let successCount = 0;
+  let lastStar = 0;
+
+  for (const r of toSubmit) {
+    try {
+      const res = await fetch(`${API}/reviews`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...(token?{'Authorization':`Bearer ${token}`}:{}) },
+        body: JSON.stringify(r),
+      });
+      if (res.ok) { successCount++; lastStar = r.rating; }
+    } catch(err) { /* lanjut ke item berikutnya meski satu gagal */ }
+  }
+
+  closeRatingPopup();
+
+  if (successCount > 0) {
+    showRatingSuccessNotif(lastStar);
+  } else {
+    Swal.fire({ icon: 'error', title: 'Gagal mengirim rating', text: 'Coba lagi nanti.', confirmButtonColor: '#2563eb' });
+  }
+}
+
+function showRatingSuccessNotif(star) {
+  const msgs = ['','Maaf rating-mu rendah, kami akan terus perbaiki layanan 🙏','Terima kasih atas masukannya, akan kami perbaiki!','Senang bisa melayanimu dengan baik!','Mantap, makasih banyak ya! 🎉','Luar biasa! Terima kasih banyak! 🤩'];
+
+  const el = document.createElement('div');
+  el.className = 'rating-success-toast';
+  el.innerHTML = `
+    <div class="rst-icon">${'⭐'.repeat(star)}</div>
+    <div class="rst-body">
+      <div class="rst-title">Ulasan Terkirim!</div>
+      <div class="rst-msg">${msgs[star]}</div>
+    </div>
+    <button class="rst-close" onclick="this.closest('.rating-success-toast').remove()">✕</button>
+  `;
+  document.body.appendChild(el);
+
+  requestAnimationFrame(() => el.classList.add('show'));
+
+  setTimeout(() => {
+    el.classList.remove('show');
+    el.classList.add('hide');
+    setTimeout(() => el.remove(), 400);
+  }, 3200);
+}
+
+/* ── KONFIRMASI TERIMA ── */
+function konfirmasiTerima(orderId){
+  JozanAlert.confirm('success','Konfirmasi Pesanan ✅','Pastikan kamu sudah menerima semua produk dalam kondisi baik ya!','Sudah Terima','Belum')
+    .then(ok=>{
+      if(!ok) return;
+      const idx = allOrders.findIndex(o=>o.id===orderId);
+      if(idx<0) return;
+      allOrders[idx].status='selesai';
+      saveLocalOrders(allOrders);
+
+      // ✅ Tandai produk dalam order ini sebagai "sudah dibeli" agar bisa diulas
+      const order    = allOrders[idx];
+      const userName = localStorage.getItem('userName') || '';
+      if (userName && order.items && order.items.length) {
+        const productIds = order.items
+          .map(i => i.id || (typeof products !== 'undefined' ? products.find(p => p.name === i.name)?.id : null))
+          .filter(Boolean);
+        if (productIds.length && typeof markUserPurchase === 'function') {
+          markUserPurchase(userName, productIds);
+        }
+      }
+
+      closeTrackModal();
+      renderTabs();
+      renderOrders();
+      JozanAlert.toast('success','Pesanan selesai! Terima kasih sudah berbelanja 🎉',2000);
+    });
+}
+
+/* ── BATALKAN PESANAN ── */
+function batalPesanan(orderId){
+  JozanAlert.confirm('warning','Batalkan Pesanan?','Pesanan yang dibatalkan tidak bisa dipulihkan.','Ya, Batalkan','Tidak')
+    .then(ok=>{
+      if(!ok) return;
+      const idx = allOrders.findIndex(o=>o.id===orderId);
+      if(idx<0) return;
+      if(['dikirim','selesai'].includes(allOrders[idx].status)){
+        JozanAlert.alert('warning','Tidak Bisa Dibatalkan','Pesanan yang sudah dikirim atau selesai tidak dapat dibatalkan.');
+        return;
+      }
+      allOrders[idx].status='dibatalkan';
+      saveLocalOrders(allOrders);
+      renderTabs();
+      renderOrders();
+      JozanAlert.toast('success','Pesanan berhasil dibatalkan.',1800);
+    });
+}
+
+loadOrders();
+</script>
+</body>
+</html>

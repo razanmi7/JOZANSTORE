@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daftar — Jozan Store</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --ink:     #ffffff;
+      --muted:   #9ca3af;
+      --border:  rgba(255,255,255,.1);
+      --surface: #111827;
+      --bg:      #0d1117;
+      --accent:  #6366f1;
+      --blue:    #818cf8;
+    }
+
+    html, body { height: 100%; overflow: hidden; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── LAYOUT ── */
+    .layout {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 420px;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* ── LEFT: iframe ── */
+    .left {
+      background: #0a0a0a;
+      position: relative;
+      overflow: hidden;
+    }
+    .iframe-wrap {
+      position: absolute;
+      inset: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+    .iframe-wrap::-webkit-scrollbar { width: 4px; }
+    .iframe-wrap::-webkit-scrollbar-track { background: transparent; }
+    .iframe-wrap::-webkit-scrollbar-thumb { background: rgba(255,255,255,.15); border-radius: 4px; }
+    .iframe-wrap iframe {
+      width: 1280px;
+      border: none;
+      transform-origin: top left;
+      display: block;
+      pointer-events: all;
+    }
+    .iframe-wrap::after {
+      content: '';
+      position: absolute;
+      top: 0; bottom: 0; right: 0;
+      width: 60px;
+      background: linear-gradient(to right, transparent, rgba(0,0,0,.3));
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* ── RIGHT ── */
+    .right {
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 44px;
+      overflow-y: auto;
+    }
+
+    .form-wrap { width: 100%; max-width: 320px; }
+
+    .form-heading {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.75rem; color: var(--ink);
+      letter-spacing: -.02em;
+      margin-bottom: 4px;
+    }
+    .form-sub {
+      font-size: .82rem; color: var(--muted);
+      margin-bottom: 20px; line-height: 1.6;
+    }
+    .form-sub a { color: var(--blue); text-decoration: none; font-weight: 600; }
+    .form-sub a:hover { text-decoration: underline; }
+
+    /* step dots */
+    .steps { display: flex; align-items: center; gap: 5px; margin-bottom: 20px; }
+    .sdot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.15); transition: all .25s; }
+    .sdot.active { width: 22px; border-radius: 4px; background: var(--accent); }
+    .sdot.done   { background: #22c55e; }
+
+    /* role picker */
+    .role-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
+    .rc {
+      border: 1.5px solid var(--border); border-radius: 12px;
+      padding: 16px 12px 14px; cursor: pointer; text-align: center;
+      transition: all .18s; position: relative;
+      background: rgba(255,255,255,.03);
+    }
+    .rc:hover { border-color: rgba(255,255,255,.2); background: rgba(255,255,255,.06); }
+    .rc.buyer  { border-color: var(--accent); background: rgba(99,102,241,.1); }
+    .rc.seller { border-color: #a78bfa; background: rgba(139,92,246,.1); }
+    .rc-ico    { font-size: 1.8rem; display: block; margin-bottom: 8px; }
+    .rc-label  { font-size: .78rem; font-weight: 700; color: var(--ink); display: block; margin-bottom: 3px; }
+    .rc-desc   { font-size: .65rem; color: var(--muted); line-height: 1.4; }
+    .rc-check  { position: absolute; top: 7px; right: 7px; width: 16px; height: 16px; border-radius: 50%; display: none; align-items: center; justify-content: center; font-size: .55rem; color: white; font-weight: 900; }
+    .rc.buyer  .rc-check { display: flex; background: var(--accent); }
+    .rc.seller .rc-check { display: flex; background: #7c3aed; }
+
+    /* form steps */
+    .form-step { display: none; }
+    .form-step.show { display: block; }
+
+    .seller-notice {
+      background: rgba(139,92,246,.1); border: 1px solid rgba(139,92,246,.3);
+      border-radius: 10px; padding: 10px 14px; margin-bottom: 16px;
+      font-size: .75rem; color: #c4b5fd; line-height: 1.5;
+    }
+
+    /* fields */
+    .field { margin-bottom: 12px; }
+    .field-label {
+      display: block; font-size: .7rem; font-weight: 600;
+      color: var(--muted); margin-bottom: 5px;
+      text-transform: uppercase; letter-spacing: .07em;
+    }
+    .field-wrap { position: relative; }
+    .field-input {
+      width: 100%; padding: 11px 40px 11px 13px;
+      border: 1.5px solid var(--border); border-radius: 10px;
+      font-family: 'DM Sans', sans-serif; font-size: .88rem;
+      color: var(--ink); background: rgba(255,255,255,.05);
+      outline: none; transition: border-color .18s, box-shadow .18s;
+    }
+    .field-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(99,102,241,.15);
+    }
+    .field-input::placeholder { color: rgba(255,255,255,.2); }
+    .eye-btn {
+      position: absolute; right: 11px; top: 50%; transform: translateY(-50%);
+      background: none; border: none; cursor: pointer; color: var(--muted);
+      padding: 3px; line-height: 1; transition: color .15s;
+    }
+    .eye-btn:hover { color: var(--ink); }
+    .eye-btn svg { width: 16px; height: 16px; display: block; }
+    .pass-hint { font-size: .68rem; color: var(--muted); margin-top: 4px; }
+
+    /* buttons */
+    .btn-next {
+      width: 100%; padding: 12px; border: none; border-radius: 10px;
+      font-family: 'DM Sans', sans-serif; font-size: .86rem; font-weight: 700;
+      color: rgba(255,255,255,.3); background: rgba(255,255,255,.07);
+      cursor: not-allowed; transition: all .2s;
+      letter-spacing: .03em; text-transform: uppercase; margin-top: 4px;
+    }
+    .btn-next.ready {
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      color: white; cursor: pointer;
+    }
+    .btn-next.seller-ready { background: linear-gradient(135deg, #7c3aed, #a855f7); }
+    .btn-next.ready:hover { opacity: .88; transform: translateY(-1px); }
+
+    .btn-register {
+      width: 100%; padding: 12px; border: none; border-radius: 10px;
+      font-family: 'DM Sans', sans-serif; font-size: .86rem; font-weight: 700;
+      color: white; background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      cursor: pointer; transition: all .2s;
+      letter-spacing: .03em; text-transform: uppercase; margin-top: 4px;
+    }
+    .btn-register.seller { background: linear-gradient(135deg, #7c3aed, #a855f7); }
+    .btn-register:hover  { opacity: .88; transform: translateY(-1px); }
+
+    .divider {
+      display: flex; align-items: center; gap: 12px;
+      margin: 14px 0; font-size: .72rem; color: rgba(255,255,255,.2);
+    }
+    .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+    .back-btn {
+      background: none; border: none; font-family: 'DM Sans', sans-serif;
+      font-size: .76rem; color: var(--muted); cursor: pointer;
+      display: inline-flex; align-items: center; gap: 5px; transition: color .15s;
+    }
+    .back-btn:hover { color: var(--ink); }
+    .back-row { text-align: center; margin-top: 6px; }
+    .back-link-row { text-align: center; margin-top: 14px; }
+    .back-link-row a {
+      font-size: .76rem; color: var(--muted); text-decoration: none;
+      display: inline-flex; align-items: center; gap: 5px; transition: color .15s;
+    }
+    .back-link-row a:hover { color: var(--ink); }
+
+    .no-border-icon { border: none !important; box-shadow: none !important; font-size: 2.5rem !important; }
+
+    @media (max-width: 800px) {
+      .layout { grid-template-columns: 1fr; }
+      .left { display: none; }
+      .right { padding: 36px 24px; }
+    }
+  </style>
+</head>
+<body>
+
+<script>
+  (function() {
+    const loggedIn = localStorage.getItem('isLoggedIn');
+    const role     = localStorage.getItem('role');
+    if (loggedIn === 'true') {
+      const dest = role === 'admin' ? 'admin.html' : role === 'seller' ? 'dashboard.html' : 'index.html';
+      window.location.replace(dest);
+    }
+  })();
+</script>
+
+<div class="layout">
+
+  <!-- LEFT: iframe index.html -->
+  <div class="left">
+    <div class="iframe-wrap" id="iframeWrap">
+      <iframe id="storePreview" src="index.html" tabindex="-1"></iframe>
+    </div>
+  </div>
+
+  <!-- RIGHT: Register Form -->
+  <div class="right">
+    <div class="form-wrap">
+
+      <h2 class="form-heading">Daftar</h2>
+      <p class="form-sub">Sudah punya akun? <a href="login.html">Masuk di sini</a></p>
+
+      <!-- step dots -->
+      <div class="steps">
+        <div class="sdot active" id="dot-1"></div>
+        <div class="sdot" id="dot-2"></div>
+      </div>
+
+      <!-- STEP 1: Pilih Role -->
+      <div class="form-step show" id="step-role">
+        <p style="font-size:.76rem;color:var(--muted);margin-bottom:12px;font-weight:500;">Pilih peran akun kamu:</p>
+        <div class="role-grid">
+          <div class="rc" id="rc-buyer" onclick="pilihRole('buyer')">
+            <div class="rc-check">✓</div>
+            <span class="rc-ico">🛍️</span>
+            <span class="rc-label">Pembeli</span>
+            <span class="rc-desc">Belanja produk pilihan</span>
+          </div>
+          <div class="rc" id="rc-seller" onclick="pilihRole('seller')">
+            <div class="rc-check">✓</div>
+            <span class="rc-ico">🏪</span>
+            <span class="rc-label">Penjual</span>
+            <span class="rc-desc">Buka & kelola toko</span>
+          </div>
+        </div>
+        <button class="btn-next" id="btn-next" onclick="tampilkanForm()">Lanjut ›</button>
+      </div>
+
+      <!-- STEP 2: Form Isi Data -->
+      <div class="form-step" id="step-form">
+        <div class="seller-notice" id="seller-notice" style="display:none;">
+          🏪 Kamu mendaftar sebagai <b>Penjual</b> — kelola produk dari dashboard setelah daftar.
+        </div>
+
+        <div class="field">
+          <label class="field-label">Nama Lengkap</label>
+          <input class="field-input" type="text" id="regName" placeholder="Nama asli kamu">
+        </div>
+        <div class="field">
+          <label class="field-label">Email</label>
+          <input class="field-input" type="email" id="regUser" placeholder="contoh@email.com">
+        </div>
+        <div class="field">
+          <label class="field-label">Password</label>
+          <div class="field-wrap">
+            <input class="field-input" type="password" id="regPass" placeholder="Minimal 6 karakter" oninput="checkPass(this)">
+            <button class="eye-btn" type="button" onclick="togglePass('regPass',this)" tabindex="-1">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+          <div class="pass-hint" id="pass-hint">Minimal 6 karakter</div>
+        </div>
+        <div class="field" id="store-field" style="display:none;">
+          <label class="field-label">Nama Toko</label>
+          <input class="field-input" type="text" id="regStore" placeholder="Nama toko kamu">
+        </div>
+
+        <button class="btn-register" id="btn-daftar" onclick="prosesRegister()">DAFTAR SEKARANG</button>
+
+        <div class="divider">atau</div>
+        <div class="back-row">
+          <button class="back-btn" onclick="kembali()">
+            
+            ‹ Ganti pilihan role
+          </button>
+        </div>
+      </div>
+
+      <div class="back-link-row">
+        <a href="index.html">
+          
+          ‹ Kembali ke Toko
+        </a>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<script src="../js/swal-theme.js"></script>
+<script>
+  let selectedRole = null;
+
+  function pilihRole(role) {
+    selectedRole = role;
+    document.getElementById('rc-buyer').className  = 'rc' + (role==='buyer'  ? ' buyer'  : '');
+    document.getElementById('rc-seller').className = 'rc' + (role==='seller' ? ' seller' : '');
+    const btn = document.getElementById('btn-next');
+    btn.className = 'btn-next ready' + (role==='seller' ? ' seller-ready' : '');
+    btn.textContent = 'Lanjut sebagai ' + (role==='buyer' ? 'Pembeli' : 'Penjual') + ' ›';
+  }
+
+  function tampilkanForm() {
+    if (!selectedRole) return;
+    document.getElementById('step-role').classList.remove('show');
+    document.getElementById('step-form').classList.add('show');
+    document.getElementById('dot-1').className = 'sdot done';
+    document.getElementById('dot-2').className = 'sdot active';
+    const isSeller = selectedRole === 'seller';
+    document.getElementById('seller-notice').style.display = isSeller ? 'block' : 'none';
+    document.getElementById('store-field').style.display   = isSeller ? 'block' : 'none';
+    document.getElementById('btn-daftar').className = 'btn-register' + (isSeller ? ' seller' : '');
+  }
+
+  function kembali() {
+    document.getElementById('step-form').classList.remove('show');
+    document.getElementById('step-role').classList.add('show');
+    document.getElementById('dot-1').className = 'sdot active';
+    document.getElementById('dot-2').className = 'sdot';
+  }
+
+  function checkPass(el) {
+    const hint = document.getElementById('pass-hint');
+    const n = el.value.length;
+    if (!n)       { hint.textContent='Minimal 6 karakter'; hint.style.color='var(--muted)'; }
+    else if (n<6) { hint.textContent=`Kurang ${6-n} karakter lagi`; hint.style.color='#f87171'; }
+    else          { hint.textContent='✓ Password oke!'; hint.style.color='#4ade80'; }
+  }
+
+  function togglePass(id, btn) {
+    const el = document.getElementById(id);
+    const hide = el.type === 'password';
+    el.type = hide ? 'text' : 'password';
+    btn.style.color = hide ? 'white' : 'var(--muted)';
+    btn.innerHTML = hide
+      ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`
+      : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`;
+  }
+
+ async function prosesRegister() {
+  const nama  = document.getElementById('regName').value.trim();
+  const user  = document.getElementById('regUser').value.trim();
+  const pass  = document.getElementById('regPass').value;
+
+  if (!nama||!user||!pass) { JozanAlert.alert('warning','Data Belum Lengkap 📝','Isi nama, username, dan password dulu ya!'); return; }
+  if (pass.length < 6)     { JozanAlert.alert('warning','Password Terlalu Pendek 🔐','Minimal 6 karakter ya.'); return; }
+
+  try {
+    const res  = await fetch('http://localhost:3000/api/auth/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: nama, email: user, password: pass, role: selectedRole })
+    });
+    const data = await res.json();
+
+    if (res.ok) {
+      // Simpan juga ke localStorage untuk kompatibilitas sistem lama
+      localStorage.setItem('registeredUser', user);
+      localStorage.setItem('registeredPass', pass);
+      localStorage.setItem('registeredName', nama);
+      localStorage.setItem('registeredRole', selectedRole || 'buyer');
+      localStorage.removeItem('jozanProfile');
+      localStorage.setItem('jozanNewUser','true');
+
+      showWelcome(nama, '', selectedRole === 'seller');
+    } else {
+      JozanAlert.alert('error', 'Gagal Daftar', data.message || 'Coba lagi.');
+    }
+  } catch (err) {
+    JozanAlert.alert('error','Server Error','Pastikan server backend sedang berjalan.');
+  }
+}
+
+  function showWelcome(nama, store, isSeller) {
+    // Inject overlay HTML
+    const el = document.createElement('div');
+    el.id = 'welcomeOverlay';
+    el.innerHTML = isSeller ? sellerHTML(nama, store) : buyerHTML(nama);
+    document.body.appendChild(el);
+
+    // Launch confetti
+    setTimeout(() => launchConfetti(isSeller), 200);
+
+    // Auto-redirect after 5s
+    let sec = 4;
+    const timerEl = document.getElementById('wTimer');
+    const interval = setInterval(() => {
+      sec--;
+      if (timerEl) timerEl.textContent = sec;
+      if (sec <= 0) { clearInterval(interval); window.location.href = 'login.html'; }
+    }, 1000);
+  }
+
+  function buyerHTML(nama) {
+    return `
+    <style>
+      #welcomeOverlay {
+        position: fixed; inset: 0; z-index: 9999;
+        background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
+        display: flex; align-items: center; justify-content: center;
+        animation: wFadeIn .4s ease;
+      }
+      @keyframes wFadeIn { from{opacity:0;transform:scale(.97)} to{opacity:1;transform:scale(1)} }
+      .w-card {
+        text-align: center; max-width: 420px; width: 90%; position: relative; z-index: 1;
+      }
+      .w-badge {
+        display: inline-flex; align-items: center; gap: 7px;
+        background: rgba(99,102,241,.18); border: 1px solid rgba(99,102,241,.35);
+        color: #a5b4fc; border-radius: 50px; padding: 7px 18px;
+        font-size: .72rem; font-weight: 800; letter-spacing: .8px;
+        text-transform: uppercase; margin-bottom: 28px;
+      }
+      .w-icon-ring {
+        width: 100px; height: 100px; border-radius: 50%;
+        background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        display: flex; align-items: center; justify-content: center;
+        font-size: 2.8rem; margin: 0 auto 24px;
+        box-shadow: 0 0 0 16px rgba(99,102,241,.12), 0 0 0 32px rgba(99,102,241,.05);
+        animation: wPulse 2s infinite;
+      }
+      @keyframes wPulse {
+        0%,100%{box-shadow:0 0 0 16px rgba(99,102,241,.12),0 0 0 32px rgba(99,102,241,.05)}
+        50%{box-shadow:0 0 0 20px rgba(99,102,241,.18),0 0 0 40px rgba(99,102,241,.07)}
+      }
+      .w-title {
+        font-family: 'DM Serif Display', serif;
+        font-size: 2rem; color: #fff;
+        letter-spacing: -.03em; line-height: 1.2; margin-bottom: 10px;
+      }
+      .w-title span { color: #a5b4fc; }
+      .w-sub {
+        font-size: .88rem; color: #94a3b8; line-height: 1.7; margin-bottom: 32px;
+      }
+      .w-perks {
+        display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 36px;
+      }
+      .w-perk {
+        background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1);
+        border-radius: 50px; padding: 8px 16px;
+        font-size: .74rem; font-weight: 700; color: #e2e8f0;
+        display: flex; align-items: center; gap: 6px;
+      }
+      .w-btn {
+        background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        color: #fff; border: none; border-radius: 14px;
+        padding: 15px 40px; font-size: .92rem; font-weight: 800;
+        cursor: pointer; font-family: 'DM Sans', sans-serif;
+        box-shadow: 0 8px 28px rgba(99,102,241,.45);
+        transition: all .25s; width: 100%; margin-bottom: 14px;
+      }
+      .w-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 36px rgba(99,102,241,.55); }
+      .w-timer { font-size: .72rem; color: #64748b; font-weight: 600; }
+      .w-timer b { color: #a5b4fc; }
+      .w-confetti-wrap { position: fixed; inset: 0; pointer-events: none; z-index: 9998; overflow: hidden; }
+      .w-confetti { position: absolute; border-radius: 2px; animation: wFall linear forwards; }
+      @keyframes wFall { to { transform: translateY(110vh) rotate(720deg); opacity: 0; } }
+    </style>
+    <div class="w-confetti-wrap" id="wConfetti"></div>
+    <div class="w-card">
+      <div class="w-badge">✦ Akun Berhasil Dibuat</div>
+      <div class="w-icon-ring">🛍️</div>
+      <div class="w-title">Halo, <span>${nama}</span>!<br>Selamat Datang</div>
+      <div class="w-sub">Akunmu sebagai <strong style="color:#e2e8f0">Pembeli</strong> sudah siap.<br>Mulai temukan produk favoritmu di Jozan Store.</div>
+      <div class="w-perks">
+        <div class="w-perk">🛒 Belanja Mudah</div>
+        <div class="w-perk">📦 Lacak Pesanan</div>
+        <div class="w-perk">⭐ Tulis Ulasan</div>
+        <div class="w-perk">💳 Banyak Metode Bayar</div>
+      </div>
+      <button class="w-btn" onclick="window.location.href='login.html'">🚀 Mulai Belanja Sekarang</button>
+      <div class="w-timer">Otomatis masuk dalam <b id="wTimer">4</b> detik...</div>
+    </div>`;
+  }
+
+  function sellerHTML(nama, store) {
+    return `
+    <style>
+      #welcomeOverlay {
+        position: fixed; inset: 0; z-index: 9999;
+        background: linear-gradient(135deg, #0f172a 0%, #2d1657 50%, #0f172a 100%);
+        display: flex; align-items: center; justify-content: center;
+        animation: wFadeIn .4s ease;
+      }
+      @keyframes wFadeIn { from{opacity:0;transform:scale(.97)} to{opacity:1;transform:scale(1)} }
+      .w-card {
+        text-align: center; max-width: 460px; width: 90%; position: relative; z-index: 1;
+      }
+      .w-badge {
+        display: inline-flex; align-items: center; gap: 7px;
+        background: rgba(139,92,246,.18); border: 1px solid rgba(139,92,246,.35);
+        color: #c4b5fd; border-radius: 50px; padding: 7px 18px;
+        font-size: .72rem; font-weight: 800; letter-spacing: .8px;
+        text-transform: uppercase; margin-bottom: 28px;
+      }
+      .w-icon-ring {
+        width: 100px; height: 100px; border-radius: 50%;
+        background: linear-gradient(135deg, #7c3aed, #a855f7);
+        display: flex; align-items: center; justify-content: center;
+        font-size: 2.8rem; margin: 0 auto 24px;
+        box-shadow: 0 0 0 16px rgba(139,92,246,.12), 0 0 0 32px rgba(139,92,246,.05);
+        animation: wPulse 2s infinite;
+      }
+      @keyframes wPulse {
+        0%,100%{box-shadow:0 0 0 16px rgba(139,92,246,.12),0 0 0 32px rgba(139,92,246,.05)}
+        50%{box-shadow:0 0 0 20px rgba(139,92,246,.2),0 0 0 40px rgba(139,92,246,.08)}
+      }
+      .w-title {
+        font-family: 'DM Serif Display', serif;
+        font-size: 2rem; color: #fff;
+        letter-spacing: -.03em; line-height: 1.2; margin-bottom: 6px;
+      }
+      .w-store-name {
+        display: inline-block;
+        background: linear-gradient(135deg, #a78bfa, #c084fc);
+        -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        background-clip: text; font-size: 1.6rem;
+        font-family: 'DM Serif Display', serif;
+      }
+      .w-sub {
+        font-size: .88rem; color: #94a3b8; line-height: 1.7; margin-bottom: 28px;
+      }
+      .w-stats {
+        display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 28px;
+      }
+      .w-stat {
+        background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08);
+        border-radius: 14px; padding: 14px 10px;
+      }
+      .w-stat-val { font-size: 1.4rem; font-weight: 900; color: #fff; margin-bottom: 3px; }
+      .w-stat-label { font-size: .65rem; color: #64748b; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; }
+      .w-btn {
+        background: linear-gradient(135deg, #7c3aed, #a855f7);
+        color: #fff; border: none; border-radius: 14px;
+        padding: 15px 40px; font-size: .92rem; font-weight: 800;
+        cursor: pointer; font-family: 'DM Sans', sans-serif;
+        box-shadow: 0 8px 28px rgba(124,58,237,.45);
+        transition: all .25s; width: 100%; margin-bottom: 14px;
+      }
+      .w-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 36px rgba(124,58,237,.55); }
+      .w-timer { font-size: .72rem; color: #64748b; font-weight: 600; }
+      .w-timer b { color: #c4b5fd; }
+      .w-confetti-wrap { position: fixed; inset: 0; pointer-events: none; z-index: 9998; overflow: hidden; }
+      .w-confetti { position: absolute; border-radius: 2px; animation: wFall linear forwards; }
+      @keyframes wFall { to { transform: translateY(110vh) rotate(720deg); opacity: 0; } }
+    </style>
+    <div class="w-confetti-wrap" id="wConfetti"></div>
+    <div class="w-card">
+      <div class="w-badge">✦ Toko Berhasil Dibuat</div>
+      <div class="w-icon-ring">🏪</div>
+      <div class="w-title">Selamat, <span style="color:#c4b5fd">${nama}</span>!</div>
+      <div class="w-store-name">${store || 'Toko Kamu'}</div>
+      <div class="w-sub" style="margin-top:10px">Tokomu resmi terdaftar di Jozan Store.<br>Mulai tambahkan produk dan raih penghasilan pertamamu.</div>
+      <div class="w-stats">
+        <div class="w-stat"><div class="w-stat-val">0</div><div class="w-stat-label">Produk</div></div>
+        <div class="w-stat"><div class="w-stat-val">Rp 0</div><div class="w-stat-label">Pendapatan</div></div>
+        <div class="w-stat"><div class="w-stat-val">0</div><div class="w-stat-label">Pesanan</div></div>
+      </div>
+      <button class="w-btn" onclick="window.location.href='login.html'">🏪 Kelola Toko Sekarang</button>
+      <div class="w-timer">Otomatis masuk dalam <b id="wTimer">4</b> detik...</div>
+    </div>`;
+  }
+
+  function launchConfetti(isSeller) {
+    const wrap = document.getElementById('wConfetti');
+    if (!wrap) return;
+    const colors = isSeller
+      ? ['#7c3aed','#a855f7','#c084fc','#e879f9','#f0abfc','#ffffff']
+      : ['#6366f1','#818cf8','#a5b4fc','#38bdf8','#34d399','#ffffff'];
+    for (let i = 0; i < 80; i++) {
+      setTimeout(() => {
+        const c = document.createElement('div');
+        c.className = 'w-confetti';
+        const size = 6 + Math.random() * 9;
+        c.style.cssText = `
+          left:${Math.random()*100}vw;
+          top:-20px;
+          width:${size}px; height:${size}px;
+          background:${colors[Math.floor(Math.random()*colors.length)]};
+          opacity:${0.7+Math.random()*.3};
+          animation-duration:${2.2+Math.random()*1.5}s;
+          animation-delay:${Math.random()*0.8}s;
+          border-radius:${Math.random()>0.5?'50%':'2px'};
+        `;
+        wrap.appendChild(c);
+        setTimeout(() => c.remove(), 4000);
+      }, i * 25);
+    }
+  }
+
+  // Scale iframe
+  function scaleIframe() {
+    const wrap   = document.getElementById('iframeWrap');
+    const iframe = document.getElementById('storePreview');
+    if (!wrap || !iframe) return;
+    const iframeW = 1280;
+    const cW = wrap.offsetWidth;
+    const scale = cW / iframeW;
+    iframe.style.transform = `scale(${scale})`;
+    iframe.style.width  = iframeW + 'px';
+    iframe.style.height = Math.ceil(window.innerHeight / scale) + 'px';
+    wrap.style.height   = window.innerHeight + 'px';
+  }
+  window.addEventListener('load', scaleIframe);
+  window.addEventListener('resize', scaleIframe);
+</script>
+</body>
+</html>

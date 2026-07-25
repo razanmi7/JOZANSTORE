@@ -1,0 +1,710 @@
+/* ============================================
+   JOZAN STORE — Premium CSS
+   Theme: Dark Premium / Midnight Blue
+   Font: Plus Jakarta Sans
+   ============================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+/* ============================================
+   CSS VARIABLES — Satu sumber warna
+   ============================================ */
+:root {
+  --primary:       #2563eb;       /* Biru utama */
+  --primary-dark:  #1d4ed8;       /* Biru hover */
+  --secondary:     #7c3aed;       /* Ungu aksen */
+  --accent:        #06b6d4;       /* Cyan highlight */
+  --success:       #10b981;       /* Hijau harga */
+
+  --dark:          #0f172a;       /* Background gelap */
+  --dark-2:        #1e293b;       /* Card gelap */
+  --dark-3:        #334155;       /* Border/divider */
+
+  --text-primary:  #f1f5f9;       /* Teks terang */
+  --text-muted:    #94a3b8;       /* Teks abu */
+
+  --bg:            #f1f5f9;       /* Background halaman */
+  --card-bg:       #ffffff;       /* Background card */
+  --glass:         rgba(255, 255, 255, 0.85);
+
+  --radius-sm:     10px;
+  --radius-md:     16px;
+  --radius-lg:     24px;
+  --radius-xl:     32px;
+
+  --shadow-sm:     0 4px 12px rgba(0, 0, 0, 0.06);
+  --shadow-md:     0 10px 30px rgba(0, 0, 0, 0.10);
+  --shadow-lg:     0 25px 60px rgba(0, 0, 0, 0.15);
+  --shadow-glow:   0 0 30px rgba(37, 99, 235, 0.25);
+
+  --transition:    all 0.35s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* ============================================
+   BASE
+   ============================================ */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--bg);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  color: var(--dark);
+  min-height: 100vh;
+  letter-spacing: -0.2px;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  color: var(--dark);
+}
+
+a {
+  text-decoration: none;
+  transition: var(--transition);
+}
+
+/* ============================================
+   NAVBAR — Glassmorphism
+   ============================================ */
+.navbar {
+  background: rgba(15, 23, 42, 0.85) !important;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 16px 0;
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.2);
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
+
+.navbar-brand {
+  font-weight: 800;
+  font-size: 1.5rem;
+  letter-spacing: -1px;
+  background: linear-gradient(to right, #ffffff, #94a3b8);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ============================================
+   HERO SECTION
+   ============================================ */
+.hero-section {
+  background: radial-gradient(ellipse at top right, #1e3a5f, #0f172a 60%),
+              radial-gradient(ellipse at bottom left, #2d1b69, transparent 60%);
+  padding: 100px 0 140px;
+  text-align: center;
+  color: white;
+  clip-path: ellipse(150% 100% at 50% 0%);
+  margin-bottom: -60px;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Decorative glow blobs di hero */
+.hero-section::before {
+  content: '';
+  position: absolute;
+  width: 400px;
+  height: 400px;
+  background: radial-gradient(circle, rgba(37, 99, 235, 0.2), transparent 70%);
+  top: -100px;
+  right: -100px;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.hero-section::after {
+  content: '';
+  position: absolute;
+  width: 300px;
+  height: 300px;
+  background: radial-gradient(circle, rgba(124, 58, 237, 0.15), transparent 70%);
+  bottom: 0;
+  left: 10%;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.hero-section h1 {
+  color: white;
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  letter-spacing: -2px;
+  text-shadow: 0 4px 20px rgba(0,0,0,0.3);
+}
+
+/* ============================================
+   SEARCH BAR
+   ============================================ */
+.search-container {
+  max-width: 580px;
+  margin: 28px auto 0;
+  position: relative;
+}
+
+.search-input {
+  border-radius: 50px !important;
+  padding: 18px 28px 18px 58px !important;
+  border: none !important;
+  background: var(--glass) !important;
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2) !important;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 600;
+  font-size: 0.95rem;
+  transition: var(--transition);
+  color: var(--dark);
+}
+
+.search-input:focus {
+  transform: scale(1.02);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25), 0 0 0 3px rgba(37, 99, 235, 0.3) !important;
+  outline: none;
+}
+
+.search-input::placeholder {
+  color: #94a3b8;
+  font-weight: 500;
+}
+
+.search-icon {
+  position: absolute;
+  left: 22px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 5;
+  font-size: 1.1rem;
+  opacity: 0.5;
+}
+
+/* ============================================
+   PRODUCT CARDS
+   ============================================ */
+.card,
+.card-product {
+  border: none !important;
+  border-radius: var(--radius-xl) !important;
+  background: var(--card-bg) !important;
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  height: 100%;
+  transition: var(--transition);
+}
+
+.card:hover,
+.card-product:hover {
+  transform: translateY(-10px);
+  box-shadow: var(--shadow-lg), var(--shadow-glow);
+}
+
+/* Gambar produk */
+.img-wrapper,
+.card img {
+  height: 210px;
+  background: #f8fafc;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  overflow: hidden;
+}
+
+.img-wrapper img,
+.card img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  transition: transform 0.5s ease;
+  height: auto;
+  padding: 0;
+  background: transparent;
+}
+
+.card:hover img,
+.card-product:hover .img-wrapper img {
+  transform: scale(1.08);
+}
+
+/* Card body */
+.card-body {
+  padding: 18px 16px 20px !important;
+}
+
+.card-body h6,
+.card-body .card-title {
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: var(--dark);
+  margin-bottom: 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ============================================
+   HARGA
+   ============================================ */
+.price {
+  color: var(--primary) !important;
+  font-weight: 800;
+  font-size: 1.15rem;
+  letter-spacing: -0.5px;
+}
+
+/* ============================================
+   BADGE KATEGORI
+   ============================================ */
+.badge {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 6px 14px;
+  border-radius: 50px;
+  letter-spacing: 0.3px;
+}
+
+.badge.bg-primary   { background: var(--primary) !important; }
+.badge.bg-secondary { background: var(--secondary) !important; }
+.badge.bg-success   { background: var(--success) !important; }
+
+/* ============================================
+   BUTTONS
+   ============================================ */
+
+/* Primary */
+.btn-primary,
+.btn-buy {
+  background: linear-gradient(135deg, var(--primary), var(--secondary)) !important;
+  border: none !important;
+  border-radius: var(--radius-md) !important;
+  color: white !important;
+  font-weight: 700 !important;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  padding: 12px 20px;
+  transition: var(--transition);
+  width: 100%;
+  letter-spacing: 0.3px;
+}
+
+.btn-primary:hover,
+.btn-buy:hover {
+  filter: brightness(1.12);
+  box-shadow: 0 8px 25px rgba(37, 99, 235, 0.4) !important;
+  transform: translateY(-1px);
+}
+
+.btn-primary:active,
+.btn-buy:active {
+  transform: translateY(0);
+}
+
+/* Danger / Logout */
+.btn-danger {
+  background: transparent !important;
+  border: 1.5px solid rgba(239, 68, 68, 0.5) !important;
+  color: #f87171 !important;
+  border-radius: 50px !important;
+  font-weight: 700 !important;
+  padding: 8px 20px !important;
+  transition: var(--transition);
+}
+
+.btn-danger:hover {
+  background: #ef4444 !important;
+  color: white !important;
+  border-color: #ef4444 !important;
+  box-shadow: 0 5px 15px rgba(239, 68, 68, 0.35) !important;
+}
+
+/* Outline dark (back button) */
+.btn-outline-dark {
+  border-radius: 50px !important;
+  font-weight: 600 !important;
+  font-size: 0.85rem !important;
+}
+
+/* ============================================
+   INPUT FIELDS
+   ============================================ */
+input,
+.form-control {
+  border-radius: var(--radius-md) !important;
+  border: 1.5px solid #e2e8f0 !important;
+  padding: 12px 18px !important;
+  font-family: 'Plus Jakarta Sans', sans-serif !important;
+  font-weight: 500 !important;
+  font-size: 0.95rem !important;
+  transition: var(--transition);
+  color: var(--dark) !important;
+}
+
+input:focus,
+.form-control:focus {
+  border-color: var(--primary) !important;
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12) !important;
+  outline: none !important;
+}
+
+/* ============================================
+   TABLE
+   ============================================ */
+.table {
+  background-color: var(--card-bg);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+.table thead {
+  background: linear-gradient(90deg, var(--primary), var(--secondary));
+  color: white;
+}
+
+.table thead th {
+  font-weight: 700;
+  font-size: 0.85rem;
+  letter-spacing: 0.5px;
+  border: none !important;
+  padding: 16px 20px;
+  text-transform: uppercase;
+}
+
+.table tbody td {
+  padding: 14px 20px;
+  border-color: #f1f5f9 !important;
+  font-weight: 500;
+  vertical-align: middle;
+  color: var(--dark);
+}
+
+.table tbody tr:hover {
+  background: #f8fafc;
+}
+
+/* ============================================
+   HEADINGS / SECTION TITLES
+   ============================================ */
+h3 {
+  color: var(--dark) !important;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+/* Untuk teks putih di atas hero/dark bg */
+.text-white h3,
+.hero-section h3,
+.dark-bg h3 {
+  color: white !important;
+}
+
+/* ============================================
+   CATEGORY CARDS (index.html)
+   ============================================ */
+.cat-card {
+  border: none;
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  position: relative;
+  height: 460px;
+  cursor: pointer;
+  transition: var(--transition);
+  box-shadow: var(--shadow-md);
+}
+
+.cat-card:hover {
+  transform: translateY(-20px) scale(1.02);
+  box-shadow: var(--shadow-lg);
+}
+
+.cat-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 1s cubic-bezier(0.23, 1, 0.32, 1);
+  filter: brightness(0.65);
+}
+
+.cat-card:hover img {
+  transform: scale(1.1);
+  filter: brightness(0.35);
+}
+
+.cat-overlay {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  padding: 36px 28px;
+  color: white;
+  background: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.92) 0%,
+    rgba(0, 0, 0, 0.4) 55%,
+    transparent 100%
+  );
+}
+
+.cat-title {
+  font-size: 1.6rem;
+  font-weight: 800;
+  letter-spacing: -0.8px;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.cat-subtitle {
+  font-size: 0.82rem;
+  opacity: 0.75;
+  line-height: 1.6;
+  transform: translateY(8px);
+  transition: var(--transition);
+}
+
+.cat-card:hover .cat-subtitle {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+.badge-promo {
+  position: absolute;
+  top: 22px;
+  right: 22px;
+  background: var(--primary);
+  color: white;
+  padding: 8px 18px;
+  border-radius: 50px;
+  font-weight: 800;
+  font-size: 0.62rem;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  z-index: 10;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 4px 15px rgba(37, 99, 235, 0.4);
+}
+
+/* ============================================
+   CART MODAL
+   ============================================ */
+.modal-content {
+  border-radius: var(--radius-xl) !important;
+  border: none !important;
+  box-shadow: var(--shadow-lg);
+}
+
+.modal-header {
+  padding: 24px 28px 16px !important;
+}
+
+.modal-body {
+  padding: 8px 28px 16px !important;
+}
+
+.modal-footer {
+  padding: 16px 28px 24px !important;
+}
+
+/* ============================================
+   DETAIL TEXT LINK
+   ============================================ */
+.btn-detail-text {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  cursor: pointer;
+  margin-top: 10px;
+  display: inline-block;
+  font-weight: 600;
+  transition: var(--transition);
+}
+
+.btn-detail-text:hover {
+  color: var(--primary);
+}
+
+/* ============================================
+   PROFILE CIRCLE
+   ============================================ */
+.profile-circle,
+#userInitial {
+  width: 40px;
+  height: 40px;
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  color: white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 0.95rem;
+  text-decoration: none;
+  transition: var(--transition);
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 4px 15px rgba(37, 99, 235, 0.3);
+}
+
+.profile-circle:hover,
+#userInitial:hover {
+  transform: scale(1.12) rotate(5deg);
+  color: white;
+  box-shadow: 0 6px 20px rgba(37, 99, 235, 0.45);
+}
+
+/* ============================================
+   ANIMATIONS
+   ============================================ */
+
+/* Fade in dari bawah */
+.fade-in {
+  opacity: 0;
+  transform: translateY(24px);
+  animation: fadeInUp 0.7s ease forwards;
+}
+
+@keyframes fadeInUp {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Stagger delays — sampai 8 item */
+.fade-delay-1 { animation-delay: 0.10s; }
+.fade-delay-2 { animation-delay: 0.20s; }
+.fade-delay-3 { animation-delay: 0.30s; }
+.fade-delay-4 { animation-delay: 0.40s; }
+.fade-delay-5 { animation-delay: 0.50s; }
+.fade-delay-6 { animation-delay: 0.60s; }
+.fade-delay-7 { animation-delay: 0.70s; }
+.fade-delay-8 { animation-delay: 0.80s; }
+
+/* Pulse glow untuk elemen penting */
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.3); }
+  50%       { box-shadow: 0 0 0 8px rgba(37, 99, 235, 0); }
+}
+
+.pulse-glow {
+  animation: pulseGlow 2.5s ease infinite;
+}
+
+/* Scale in (untuk modal / popup) */
+@keyframes scaleIn {
+  from { opacity: 0; transform: scale(0.92); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+.scale-in {
+  animation: scaleIn 0.4s cubic-bezier(0.23, 1, 0.32, 1) forwards;
+}
+
+/* ============================================
+   SCROLLBAR KUSTOM
+   ============================================ */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 10px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--primary);
+}
+
+/* ============================================
+   UTILITIES TAMBAHAN
+   ============================================ */
+.text-primary  { color: var(--primary) !important; }
+.text-muted    { color: var(--text-muted) !important; }
+.fw-800        { font-weight: 800 !important; }
+
+.rounded-pill  { border-radius: 50px !important; }
+
+.shadow-card   { box-shadow: var(--shadow-md) !important; }
+.shadow-glow   { box-shadow: var(--shadow-glow) !important; }
+
+/* ============================================
+   RESPONSIVE
+   ============================================ */
+@media (max-width: 768px) {
+  .hero-section {
+    padding: 70px 0 110px;
+  }
+
+  .cat-card {
+    height: 300px;
+  }
+
+  .cat-title {
+    font-size: 1.3rem;
+  }
+
+  .card img,
+  .img-wrapper {
+    height: 170px;
+  }
+
+  .search-input {
+    padding: 14px 20px 14px 50px !important;
+    font-size: 0.88rem !important;
+  }
+}
+/* --- Perbaikan Card agar tidak nabrak --- */
+    .card-product { 
+      border: none;
+      border-radius: 20px; 
+      background: var(--card-bg); 
+      overflow: hidden;
+      display: flex;
+      flex-direction: column; /* Memastikan isi card disusun vertikal */
+      height: 100%; 
+      box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+      transition: 0.3s;
+    }
+
+    .img-wrapper { 
+      width: 100%;
+      height: 200px; /* Tinggi area gambar tetap */
+      background: #f8fafc;
+      display: flex; 
+      align-items: center; 
+      justify-content: center; 
+      padding: 15px;
+      overflow: hidden;
+    }
+
+    .img-wrapper img { 
+      max-width: 100%; 
+      max-height: 100%; 
+      object-fit: contain; /* Gambar tidak akan terpotong dan tetap proporsional */
+    }
+
+    .card-body {
+      padding: 15px !important;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex-grow: 1; /* Mengisi sisa ruang card */
+      text-align: center;
+    }
+
+    .card-product h6 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 5px;
+      color: var(--text);
+      /* Membatasi teks maksimal 2 baris agar tidak berantakan */
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }

@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jozan Store — Katalog</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+  <!-- ✅ FIX 1: Path product.js diperbaiki (dari /pages/ ke /js/) -->
+  <script src="../js/product.js"></script>
+  <script src="../js/auth-guard.js"></script>
+
+  <style>
+    /* ══════════════════════════════════════
+       CSS VARIABLES — Light & Dark Mode
+    ══════════════════════════════════════ */
+    :root,
+    [data-theme="light"] {
+      --bg:           #f1f5f9;
+      --surface:      #ffffff;
+      --surface-2:    #f8fafc;
+      --border:       #e2e8f0;
+      --text:         #0f172a;
+      --text-sub:     #64748b;
+      --text-muted:   #94a3b8;
+      --primary:      #2563eb;
+      --primary-dark: #1d4ed8;
+      --secondary:    #7c3aed;
+      --success:      #10b981;
+      --navbar-bg:    rgba(15,23,42,0.92);
+      --card-shadow:  0 4px 20px rgba(0,0,0,0.07);
+      --card-shadow-hover: 0 20px 50px rgba(37,99,235,0.15);
+      --img-bg:       #f1f5f9;
+      --modal-bg:     #ffffff;
+      --filter-bg:    #f1f5f9;
+      --filter-color: #475569;
+    }
+
+    /* ✅ FIX 2: Dark mode benar pakai [data-theme] bukan .dark-mode */
+    [data-theme="dark"] {
+      --bg:           #0a0f1e;
+      --surface:      #111827;
+      --surface-2:    #1e293b;
+      --border:       #1e293b;
+      --text:         #f1f5f9;
+      --text-sub:     #94a3b8;
+      --text-muted:   #475569;
+      --primary:      #3b82f6;
+      --primary-dark: #2563eb;
+      --secondary:    #8b5cf6;
+      --card-shadow:  0 4px 20px rgba(0,0,0,0.4);
+      --card-shadow-hover: 0 20px 50px rgba(59,130,246,0.2);
+      --img-bg:       #1e293b;
+      --modal-bg:     #111827;
+      --filter-bg:    #1e293b;
+      --filter-color: #94a3b8;
+    }
+
+    /* ══════════════════════════════════════
+       BASE
+    ══════════════════════════════════════ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      color: var(--text);
+      transition: background 0.3s, color 0.3s;
+      min-height: 100vh;
+    }
+
+    /* ══════════════════════════════════════
+       NAVBAR
+    ══════════════════════════════════════ */
+    .navbar {
+      background: var(--navbar-bg) !important;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+      padding: 16px 0;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+
+    .navbar-brand {
+      font-weight: 800;
+      font-size: 1.4rem;
+      letter-spacing: -1px;
+      color: white !important;
+      text-decoration: none;
+    }
+    .navbar-brand span { color: var(--primary); }
+
+    /* Dark mode toggle */
+    .btn-theme {
+      width: 40px; height: 40px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 50%;
+      color: white;
+      font-size: 1rem;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.3s;
+    }
+    .btn-theme:hover {
+      background: rgba(255,255,255,0.15);
+      transform: rotate(20deg);
+    }
+
+    /* Navbar dinamis — konsisten dengan index.html */
+    .btn-nav-pesanan {
+      background: transparent; border: 1.5px solid rgba(255,255,255,.2); color: #fff;
+      border-radius: 50px; padding: 7px 14px; font-size: .72rem; font-weight: 800;
+      cursor: pointer; font-family: inherit; text-decoration: none; display: inline-flex; align-items: center;
+    }
+    .btn-cart-index {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(255,255,255,0.1); border: 1.5px solid rgba(255,255,255,0.2);
+      color: white; border-radius: 50px; padding: 7px 16px;
+      font-size: 0.82rem; font-weight: 700; text-decoration: none; transition: all 0.25s; cursor: pointer; font-family: inherit;
+    }
+    .btn-cart-index:hover { background: rgba(255,255,255,0.2); color: white; }
+    .btn-cart-index .c-dot {
+      background: linear-gradient(135deg, #2563eb, #7c3aed); color: white;
+      border-radius: 50px; font-size: 0.62rem; font-weight: 800;
+      padding: 2px 7px; min-width: 18px; text-align: center;
+    }
+    .profile-circle {
+      width: 42px; height: 42px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 1rem; text-decoration: none;
+      transition: all 0.4s cubic-bezier(0.23,1,0.32,1);
+      border: 2px solid rgba(255,255,255,0.2);
+      box-shadow: 0 4px 15px rgba(37,99,235,0.3); cursor: pointer;
+    }
+    .profile-circle:hover { transform: scale(1.15) rotate(5deg); color: white; box-shadow: 0 6px 20px rgba(37,99,235,0.5); }
+    .btn-nav-logout {
+      border: 1.5px solid rgba(239,68,68,0.45); color: #f87171; background: transparent;
+      border-radius: 50px; font-weight: 700; font-size: 0.8rem; padding: 7px 18px;
+      transition: all 0.3s; cursor: pointer; font-family: inherit;
+    }
+    .btn-nav-logout:hover { background: #ef4444; color: white; border-color: #ef4444; box-shadow: 0 5px 15px rgba(239,68,68,0.3); }
+
+    /* Cart button */
+
+    .btn-cart-page-link {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--surface-2); border: 1.5px solid var(--border);
+      color: var(--text-sub); border-radius: 50px; padding: 7px 14px;
+      font-size: 0.82rem; font-weight: 700; text-decoration: none; transition: all 0.25s;
+    }
+    .btn-cart-page-link:hover { border-color: var(--primary); color: var(--primary); }
+    .btn-cart-page-link .c-dot {
+      background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white;
+      border-radius: 50px; font-size: 0.62rem; font-weight: 800;
+      padding: 2px 7px; min-width: 18px; text-align: center;
+    }
+    .btn-cart-nav {
+      position: relative;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 50px;
+      color: white;
+      padding: 8px 18px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: flex; align-items: center; gap: 8px;
+      transition: all 0.3s;
+      text-decoration: none;
+    }
+    .btn-cart-nav:hover {
+      background: rgba(255,255,255,0.15);
+      color: white;
+    }
+    .cart-badge {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white;
+      border-radius: 50px;
+      font-size: 0.65rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      min-width: 20px;
+      text-align: center;
+    }
+
+    /* Back button */
+    .btn-seller-panel-cat {
+      border: 1.5px solid rgba(167,139,250,0.5);
+      color: #c4b5fd;
+      background: rgba(124,58,237,0.12);
+      border-radius: 50px;
+      padding: 7px 18px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-decoration: none;
+      transition: all 0.3s;
+    }
+    .btn-seller-panel-cat:hover {
+      background: rgba(124,58,237,0.3);
+      color: white;
+      border-color: #a78bfa;
+    }
+    .btn-back {
+      border: 1px solid rgba(255,255,255,0.2);
+      color: rgba(255,255,255,0.75);
+      border-radius: 50px;
+      padding: 7px 18px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.3s;
+    }
+    .btn-back:hover {
+      background: rgba(255,255,255,0.1);
+      color: white;
+    }
+
+    /* ══════════════════════════════════════
+       HERO CATALOG
+    ══════════════════════════════════════ */
+    .hero-catalog {
+      background:
+        radial-gradient(ellipse at 70% 0%, rgba(37,99,235,0.3) 0%, transparent 55%),
+        radial-gradient(ellipse at 30% 100%, rgba(124,58,237,0.2) 0%, transparent 55%),
+        linear-gradient(160deg, #0f172a 0%, #1e293b 100%);
+      padding: 60px 0 80px;
+      text-align: center;
+      color: white;
+      clip-path: ellipse(130% 100% at 50% 0%);
+      margin-bottom: -40px;
+      position: relative;
+    }
+
+    .hero-catalog h1 {
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 800;
+      letter-spacing: -1.5px;
+      color: white;
+      margin-bottom: 6px;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 50px;
+      padding: 6px 16px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.7);
+      margin-bottom: 14px;
+    }
+
+    /* Search */
+    .search-wrap {
+      position: relative;
+      max-width: 460px;
+      margin: 20px auto 0;
+    }
+    .search-icon-abs {
+      position: absolute;
+      left: 18px;
+      top: 50%;
+      transform: translateY(-50%);
+      opacity: 0.4;
+      font-size: 1rem;
+      pointer-events: none;
+    }
+    .search-input {
+      width: 100%;
+      padding: 14px 20px 14px 48px;
+      border-radius: 50px;
+      border: none;
+      background: rgba(255,255,255,0.93);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: #0f172a;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.25);
+      transition: all 0.3s;
+      outline: none;
+    }
+    .search-input:focus {
+      background: #fff;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.3), 0 0 0 3px rgba(37,99,235,0.3);
+    }
+
+    /* ══════════════════════════════════════
+       FILTER TABS
+    ══════════════════════════════════════ */
+    .filter-section {
+      padding: 60px 0 20px;
+    }
+
+    .filter-scroll {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      background: var(--filter-bg);
+      border: 1.5px solid var(--border);
+      color: var(--filter-color);
+      border-radius: 50px;
+      padding: 7px 18px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.25s;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .filter-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: rgba(37,99,235,0.06);
+    }
+    .filter-btn.active {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      border-color: transparent;
+      color: white;
+      box-shadow: 0 4px 15px rgba(37,99,235,0.3);
+    }
+
+    /* ══════════════════════════════════════
+       SECTION HEADER
+    ══════════════════════════════════════ */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+    .section-title {
+      font-size: 1.3rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: var(--text);
+    }
+    .item-count-badge {
+      background: var(--text);
+      color: var(--bg);
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 6px 16px;
+      border-radius: 50px;
+      letter-spacing: 0.5px;
+    }
+
+    /* ══════════════════════════════════════
+       PRODUCT CARD — FIX GAMBAR
+    ══════════════════════════════════════ */
+    .card-product {
+      background: var(--surface);
+      border-radius: 20px;
+      overflow: hidden;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--card-shadow);
+      transition: all 0.4s cubic-bezier(0.23,1,0.32,1);
+      border: 1px solid var(--border);
+      position: relative;
+    }
+    .card-product:hover {
+      transform: translateY(-8px);
+      box-shadow: var(--card-shadow-hover);
+    }
+
+    /* ✅ FIX 3: img-wrapper & img diperbaiki agar gambar muncul */
+    .img-wrapper {
+      width: 100%;
+      height: 200px;
+      background: var(--img-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .img-wrapper img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;         /* cover agar gambar penuh */
+      object-position: center;
+      transition: transform 0.5s ease;
+      display: block;
+    }
+    .img-wrapper img.contain-mode {
+      object-fit: contain;       /* contain untuk produk fashion */
+      padding: 12px;
+    }
+    .card-product:hover .img-wrapper img {
+      transform: scale(1.06);
+    }
+
+    /* Badge produk */
+    .badge-promo {
+      position: absolute;
+      top: 14px; left: 14px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white;
+      padding: 5px 12px;
+      border-radius: 50px;
+      font-weight: 800;
+      font-size: 0.58rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      z-index: 5;
+      box-shadow: 0 3px 10px rgba(37,99,235,0.4);
+    }
+
+    .card-body {
+      padding: 14px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex-grow: 1;
+    }
+
+    .prod-cat-tag {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: 4px;
+    }
+
+    .prod-name {
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--text);
+      margin-bottom: 8px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      line-height: 1.35;
+      cursor: pointer;
+    }
+    .prod-name:hover { color: var(--primary); }
+
+    .price-wrap { margin-bottom: 12px; }
+    .price-old {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      text-decoration: line-through;
+      font-weight: 500;
+      margin-right: 6px;
+    }
+    .price {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: -0.5px;
+    }
+
+    .btn-buy {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      border: none;
+      border-radius: 12px;
+      color: white;
+      font-weight: 800;
+      font-size: 0.78rem;
+      padding: 10px;
+      width: 100%;
+      cursor: pointer;
+      letter-spacing: 0.5px;
+      transition: all 0.25s;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .btn-buy:hover {
+      filter: brightness(1.1);
+      box-shadow: 0 6px 20px rgba(37,99,235,0.35);
+      transform: translateY(-1px);
+    }
+    .btn-buy:active { transform: translateY(0); }
+
+    /* ══════════════════════════════════════
+       CART MODAL — PREMIUM
+    ══════════════════════════════════════ */
+    .modal-content {
+      border-radius: 28px !important;
+      border: none !important;
+      background: var(--modal-bg) !important;
+      overflow: hidden;
+      box-shadow: 0 30px 80px rgba(0,0,0,0.22) !important;
+    }
+
+    .cart-chip b { color:white; }
+
+    .cart-item {
+      display:flex; align-items:center; gap:12px;
+      padding:12px 18px;
+      border-bottom:1px solid var(--border);
+      transition:background 0.2s; position:relative;
+    }
+    .cart-item:hover { background:var(--surface-2); }
+    .cart-item:last-child { border-bottom:none; }
+
+    .btn-remove-item {
+      width:28px; height:28px; background:none; border:none; cursor:pointer;
+      color:var(--text-muted); font-size:0.9rem; border-radius:8px;
+      display:flex; align-items:center; justify-content:center;
+      transition:all 0.2s; opacity:0.55;
+    }
+    .btn-remove-item:hover { color:#ef4444; opacity:1; background:#fee2e2; transform:scale(1.1); }
+
+    .sum-row { display:flex; justify-content:space-between; align-items:center; padding:3px 0; }
+    .sum-label { font-size:0.72rem; font-weight:600; color:var(--text-muted); }
+    .sum-val   { font-size:0.74rem; font-weight:700; color:var(--text-sub); }
+    .sum-free  { font-size:0.74rem; font-weight:800; color:#10b981; }
+    .sum-divider { border:none; border-top:1.5px dashed var(--border); margin:10px 0 12px; }
+
+    /* ══ SIZE MODAL ══ */
+    #sizeModal .modal-content {
+      border-radius:28px !important;
+      padding:0;
+    }
+    .size-modal-header {
+      padding:22px 22px 0;
+      display:flex; align-items:flex-start; justify-content:space-between; gap:12px;
+    }
+    .size-modal-img {
+      width:70px; height:70px; border-radius:16px; object-fit:cover; flex-shrink:0;
+      box-shadow:0 6px 18px rgba(0,0,0,0.12);
+    }
+    .size-modal-info { flex:1; min-width:0; }
+    .size-modal-name { font-size:0.9rem; font-weight:800; color:var(--text); margin-bottom:3px; line-height:1.2; }
+    .size-modal-price { font-size:1rem; font-weight:800; color:var(--primary); letter-spacing:-0.5px; }
+    .size-modal-close {
+      width:30px; height:30px; background:var(--surface-2); border:1px solid var(--border);
+      border-radius:50%; cursor:pointer; display:flex; align-items:center; justify-content:center;
+      font-size:0.8rem; color:var(--text-sub); transition:all 0.2s; flex-shrink:0;
+    }
+    .size-modal-close:hover { background:#fee2e2; color:#ef4444; }
+
+    .size-modal-body { padding:18px 22px; }
+    .size-section-label {
+      font-size:0.65rem; font-weight:800; text-transform:uppercase; letter-spacing:1px;
+      color:var(--text-muted); margin-bottom:10px;
+    }
+    .size-grid { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:20px; }
+    .size-chip {
+      min-width:46px; padding:8px 14px;
+      background:var(--surface-2); border:1.5px solid var(--border); border-radius:10px;
+      font-size:0.8rem; font-weight:700; color:var(--text);
+      cursor:pointer; transition:all 0.2s; text-align:center;
+    }
+    .size-chip:hover { border-color:var(--primary); color:var(--primary); }
+    .size-chip.selected {
+      background:var(--primary); border-color:var(--primary); color:white;
+      box-shadow:0 4px 14px rgba(37,99,235,0.35);
+    }
+    .size-chip.disabled {
+      opacity:0.35; cursor:not-allowed; text-decoration:line-through;
+    }
+    .size-note { font-size:0.68rem; color:var(--text-muted); font-weight:500; margin-bottom:16px; }
+    .btn-confirm-size {
+      width:100%; background:linear-gradient(135deg,var(--primary),var(--secondary,#7c3aed));
+      color:white; border:none; border-radius:14px; padding:14px;
+      font-weight:800; font-size:0.9rem; cursor:pointer; transition:all 0.3s;
+      font-family:'Plus Jakarta Sans',sans-serif;
+      box-shadow:0 8px 24px rgba(37,99,235,0.3);
+    }
+    .btn-confirm-size:hover { filter:brightness(1.08); transform:translateY(-2px); box-shadow:0 12px 30px rgba(37,99,235,0.4); }
+    .btn-confirm-size:disabled { opacity:0.45; cursor:not-allowed; transform:none; }
+
+    @keyframes bounceIcon {
+      0%   { transform:scale(0) rotate(-20deg); }
+      65%  { transform:scale(1.2) rotate(8deg); }
+      100% { transform:scale(1) rotate(0); }
+    }
+
+    /* Deskripsi di card produk */
+    .prod-desc {
+      font-size:0.72rem; color:var(--text-muted); font-weight:500;
+      margin-bottom:8px; line-height:1.4;
+      display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+    }
+
+    /* ══════════════════════════════════════
+       FOOTER
+    ══════════════════════════════════════ */
+    .footer {
+      background: #0f172a;
+      color: #475569;
+      padding: 30px 0;
+      margin-top: 60px;
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+    .footer-brand {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: white;
+      letter-spacing: -1px;
+      display: block;
+      margin-bottom: 10px;
+    }
+
+    /* ══════════════════════════════════════
+       ANIMATIONS
+    ══════════════════════════════════════ */
+    .product-item {
+      animation: fadeUp 0.5s ease both;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .fade-in {
+      opacity: 0;
+      animation: fadeUp 0.6s ease forwards;
+    }
+
+    /* ══════════════════════════════════════
+       RESPONSIVE
+    ══════════════════════════════════════ */
+    @media (max-width: 576px) {
+      .hero-catalog { padding: 40px 0 70px; }
+      .img-wrapper { height: 160px; }
+      .filter-section { padding: 48px 0 12px; }
+    }
+
+    /* ── MOBILE RESPONSIVE ── */
+    @media(max-width: 576px) {
+      .filter-bar { gap: 6px !important; }
+      .filter-chip { font-size: 0.72rem !important; padding: 6px 12px !important; }
+      .product-grid { grid-template-columns: repeat(2, 1fr) !important; gap: 10px !important; }
+      .prod-card { border-radius: 16px !important; }
+      .prod-img-wrap { height: 140px !important; }
+      .prod-name { font-size: 0.82rem !important; }
+      .prod-price { font-size: 0.9rem !important; }
+      .navbar-brand { font-size: 1.1rem !important; }
+      .btn-cart-page-link span { display: none; }
+    }
+    @media(max-width: 400px) {
+      .product-grid { grid-template-columns: 1fr 1fr !important; gap: 8px !important; }
+    }
+
+    /* ── Notif Keranjang ── */
+    #cart-notif {
+      position: fixed;
+      bottom: 24px;
+      right: 20px;
+      z-index: 99999;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      pointer-events: none;
+    }
+    .notif-card {
+      pointer-events: auto;
+      background: #fff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 16px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.13);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 280px;
+      max-width: 340px;
+      animation: notifIn 0.35s cubic-bezier(.22,1,.36,1) both;
+      position: relative;
+      overflow: hidden;
+    }
+    .notif-card.hide { animation: notifOut 0.3s ease forwards; }
+    @keyframes notifIn {
+      from { transform: translateX(120%); opacity: 0; }
+      to   { transform: translateX(0);    opacity: 1; }
+    }
+    @keyframes notifOut {
+      from { transform: translateX(0);    opacity: 1; }
+      to   { transform: translateX(120%); opacity: 0; }
+    }
+    .notif-img {
+      width: 48px; height: 48px;
+      border-radius: 10px;
+      object-fit: cover;
+      flex-shrink: 0;
+      background: #f1f5f9;
+    }
+    .notif-body { flex: 1; min-width: 0; }
+    .notif-label {
+      font-size: 0.7rem; font-weight: 700;
+      color: #22c55e; text-transform: uppercase;
+      letter-spacing: 0.04em; margin-bottom: 2px;
+    }
+    .notif-name {
+      font-size: 0.83rem; font-weight: 700;
+      color: #1e293b;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .notif-meta { font-size: 0.73rem; color: #64748b; margin-top: 2px; }
+    .notif-icon { font-size: 1.4rem; flex-shrink: 0; }
+    .notif-progress {
+      position: absolute;
+      bottom: 0; left: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #22c55e, #16a34a);
+      border-radius: 0 0 0 16px;
+      animation: progressBar 2.6s linear forwards;
+    }
+    @keyframes progressBar {
+      from { width: 100%; }
+      to   { width: 0%; }
+    }
+    [data-theme="dark"] .notif-card { background: #1e293b; border-color: #334155; }
+    [data-theme="dark"] .notif-name { color: #f1f5f9; }
+
+
+    /* ── Universal Back Button ── */
+    .btn-back, .btn-back-nav, .btn-back-cart, .back-link {
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 8px !important;
+      padding: 9px 18px !important;
+      border-radius: 999px !important;
+      font-size: .78rem !important;
+      font-weight: 700 !important;
+      text-decoration: none !important;
+      border: 1.5px solid var(--border) !important;
+      background: var(--surface-2) !important;
+      color: var(--text-sub) !important;
+      backdrop-filter: blur(12px) !important;
+      transition: all .25s cubic-bezier(.34,1.3,.64,1) !important;
+      cursor: pointer !important;
+      letter-spacing: .01em !important;
+      position: relative !important;
+      overflow: hidden !important;
+    }
+    .btn-back::before, .btn-back-nav::before, .btn-back-cart::before, .back-link::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(128,128,128,0.08), transparent);
+      opacity: 0; transition: opacity .25s;
+    }
+    .btn-back:hover, .btn-back-nav:hover, .btn-back-cart:hover, .back-link:hover {
+      color: var(--primary) !important;
+      border-color: var(--primary) !important;
+      background: var(--badge-bg) !important;
+      transform: translateX(-3px) !important;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.15) !important;
+    }
+    .btn-back:hover::before, .btn-back-nav:hover::before,
+    .btn-back-cart:hover::before, .back-link:hover::before { opacity: 1; }
+    /* Arrow icon inside */
+    .btn-back .arrow-ico, .btn-back-nav .arrow-ico,
+    .btn-back-cart .arrow-ico, .back-link .arrow-ico {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 22px; height: 22px; border-radius: 50%;
+      background: var(--border);
+      font-style: normal; font-size: .85rem;
+      transition: transform .25s cubic-bezier(.34,1.3,.64,1);
+      flex-shrink: 0;
+    }
+    .btn-back:hover .arrow-ico, .btn-back-nav:hover .arrow-ico,
+    .btn-back-cart:hover .arrow-ico, .back-link:hover .arrow-ico {
+      transform: translateX(-4px);
+      background: var(--badge-bg);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ════════════ NAVBAR ════════════ -->
+  <nav class="navbar navbar-expand-lg">
+    <div class="container d-flex justify-content-between align-items-center">
+      <a class="navbar-brand" href="index.html">JOZANSTORE<span>.</span></a>
+      <div class="d-flex align-items-center gap-2">
+        <button class="btn-theme" id="themeToggle" onclick="toggleTheme()" title="Toggle dark mode">🌙</button>
+
+        <!-- Seller Panel link (muncul jika seller/admin) -->
+        <a href="dashboard.html" class="btn-seller-panel-cat" id="seller-panel-link" style="display:none;">🏪 Manajemen Toko</a>
+
+        <div id="nav-auth"></div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ════════════ HERO ════════════ -->
+  <div class="hero-catalog">
+    <div class="container" style="position:relative;z-index:2;">
+      <div class="hero-eyebrow fade-in">✦ Koleksi Terlengkap</div>
+      <h1 class="fade-in" style="animation-delay:0.1s;" id="hero-title">Katalog Produk</h1>
+      <div class="search-wrap fade-in" style="animation-delay:0.2s;">
+        <span class="search-icon-abs">🔍</span>
+        <input
+          type="text"
+          id="searchInput"
+          class="search-input"
+          placeholder="Cari produk..."
+          oninput="searchProduct()" onkeydown="if(event.key==='Enter')searchProduct()"
+        />
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════ MAIN ════════════ -->
+  <div class="container filter-section">
+    <!-- Filter sub-kategori -->
+    <div id="sub-filter-container" class="filter-scroll mb-4"></div>
+
+    <!-- Header: judul + count -->
+    <div class="section-header">
+      <h5 class="section-title" id="cat-title-display">Memuat...</h5>
+      <span class="item-count-badge" id="item-count">0 Produk</span>
+    </div>
+
+    <!-- Grid produk -->
+    <div class="row g-3" id="product-display"></div>
+  </div>
+
+  <!-- ════════ SIZE MODAL ════════ -->
+  <div class="modal fade" id="sizeModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered" style="max-width:360px;padding:0 12px;">
+      <div class="modal-content" style="background:var(--surface)!important;">
+        <div class="size-modal-header">
+          <img id="sm-img" class="size-modal-img" src="" alt="">
+          <div class="size-modal-info">
+            <div class="size-modal-name" id="sm-name">Nama Produk</div>
+            <div class="size-modal-price" id="sm-price">Rp 0</div>
+          </div>
+          <button class="size-modal-close" data-bs-dismiss="modal">✕</button>
+        </div>
+        <div class="size-modal-body">
+          <div class="size-section-label" id="sm-size-label">Pilih Ukuran</div>
+          <div class="size-grid" id="sm-size-grid"></div>
+          <div class="size-note">* Ukuran yang dicoret habis terjual</div>
+          <button class="btn-confirm-size" id="sm-confirm" onclick="confirmAddToCart()" disabled>
+            Pilih Ukuran Dulu
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════ FOOTER ════════════ -->
+  <footer class="footer">
+    <div class="container">
+      <span class="footer-brand">JOZAN STORE.</span>
+      <p>© 2026 Jozan Store Official. All Rights Reserved.</p>
+    </div>
+  </footer>
+
+  <!-- NOTIFIKASI CONTAINER -->
+
+  <script src="../js/swal-theme.js"></script>
+<script>
+    /* ══════════════════════════════
+       ✅ FIX 5: DARK MODE benar
+    ══════════════════════════════ */
+    function applyTheme(t) {
+      document.documentElement.setAttribute('data-theme', t);
+      localStorage.setItem('theme', t);
+      const btn = document.getElementById('themeToggle');
+      if (btn) btn.textContent = t === 'dark' ? '☀️' : '🌙';
+    }
+
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute('data-theme') || 'dark';
+      applyTheme(current === 'dark' ? 'light' : 'dark');
+    }
+
+    applyTheme(localStorage.getItem('theme') || 'dark');
+
+    /* ══════════════════════════════
+       ✅ FIX 6: CART pakai localStorage, key per-user
+       supaya keranjang tidak ketuker antar akun
+    ══════════════════════════════ */
+    function getCartStorageKey() {
+      const userId = localStorage.getItem('userId');
+      return userId ? `jozanCart_${userId}` : 'jozanCart_guest';
+    }
+    function getCart() {
+      return JSON.parse(localStorage.getItem(getCartStorageKey()) || '[]');
+    }
+    function saveCart(c) {
+      localStorage.setItem(getCartStorageKey(), JSON.stringify(c));
+    }
+
+    /* ══════════════════════════════
+       FILTER & RENDER
+    ══════════════════════════════ */
+    const params    = new URLSearchParams(window.location.search);
+    const filterCat = params.get('category') || 'Sport';
+    let activeSub   = 'All';
+    let isSearchMode = false; // ✅ FIX: tandai apakah sedang dalam mode pencarian global
+
+    function renderFilters() {
+      const container = document.getElementById('sub-filter-container');
+      const subs = ['All', ...new Set(
+        products.filter(p => p.category.toLowerCase() === filterCat.toLowerCase()).map(p => p.sub)
+      )];
+      if (subs.length <= 2) { container.innerHTML = ''; return; }
+      container.innerHTML = subs.map(s => `
+        <button class="filter-btn ${activeSub === s ? 'active' : ''}" onclick="filterBySub('${s}')">
+          ${s}
+        </button>
+      `).join('');
+    }
+
+    function filterBySub(sub) {
+      isSearchMode = false; // ✅ keluar dari mode search saat pilih filter kategori
+      document.getElementById('searchInput').value = '';
+      activeSub = sub;
+      renderFilters();
+      const filtered = products.filter(p =>
+        p.category.toLowerCase() === filterCat.toLowerCase()
+        && (sub === 'All' || p.sub === sub)
+      );
+      render(filtered);
+    }
+
+    /* ══════════════════════════════
+       ✅ FIX 7: GAMBAR — path relatif dari /pages/
+    ══════════════════════════════ */
+    function fixImagePath(src) {
+      if (!src) return '';
+      // base64 atau URL eksternal — langsung pakai
+      if (src.startsWith('data:') || src.startsWith('http')) return src;
+      // path lokal (assets/...) — tambahkan ../ karena kita di /pages/
+      if (!src.startsWith('../')) return '../' + src;
+      return src;
+    }
+
+    function render(data = null) {
+      const container   = document.getElementById('product-display');
+      const displayData = data || products.filter(p =>
+        p.category.toLowerCase() === filterCat.toLowerCase()
+      );
+
+      // ✅ FIX: judul berbeda saat mode search vs filter kategori normal
+      if (isSearchMode) {
+        document.getElementById('cat-title-display').innerText = 'Hasil Pencarian';
+      } else {
+        document.getElementById('cat-title-display').innerText = `Koleksi ${filterCat}`;
+        document.getElementById('hero-title').innerText = filterCat + ' Collection';
+      }
+      document.getElementById('item-count').innerText = `${displayData.length} Produk`;
+
+      if (displayData.length === 0) {
+        container.innerHTML = `
+          <div class="col-12 text-center py-5" style="color:var(--text-muted);">
+            <div style="font-size:2.5rem;margin-bottom:12px;">🔍</div>
+            <div style="font-weight:600;">Produk tidak ditemukan</div>
+          </div>`;
+        return;
+      }
+
+      // ✅ FIX: pakai data-id (bukan template literal langsung di onclick string concat berulang)
+      // supaya id yang dipakai SELALU id produk yang benar pada elemen yang diklik
+      container.innerHTML = displayData.map((p, i) => `
+        <div class="col-6 col-md-4 col-lg-3 product-item" style="animation-delay:${i * 0.06}s;">
+          <div class="card-product" data-product-id="${p.id}">
+            ${p.badge ? `<div class="badge-promo">${p.badge}</div>` : ''}
+            <div class="img-wrapper" data-id="${p.id}">
+              <img src="${fixImagePath(p.image)}" alt="${p.name}"
+                onerror="this.onerror=null;this.src='https://placehold.co/400x400/e2e8f0/94a3b8?text=Jozan';" />
+            </div>
+            <div class="card-body">
+              <div>
+                ${p.sub ? `<div class="prod-cat-tag">${p.sub}</div>` : ''}
+                <div class="prod-name" data-id="${p.id}">${p.name}</div>
+                ${p.description ? `<div class="prod-desc">${p.description}</div>` : ''}
+                <div class="price-wrap">
+                  ${p.originalPrice ? `<span class="price-old">Rp ${p.originalPrice.toLocaleString('id-ID')}</span>` : ''}
+                  <span class="price">Rp ${p.price.toLocaleString('id-ID')}</span>
+                </div>
+              </div>
+              <button class="btn-buy" data-id="${p.id}">+ TAMBAH</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      // ✅ FIX: pasang event listener via delegation berdasar data-id,
+      // bukan inline onclick yang rawan ID nyasar saat grid berubah cepat
+      bindCardEvents();
+    }
+
+    // ✅ FIX: bind ulang event setiap kali grid dirender
+    function bindCardEvents() {
+      document.querySelectorAll('.img-wrapper[data-id], .prod-name[data-id]').forEach(el => {
+        el.onclick = function () {
+          const id = parseInt(this.getAttribute('data-id'));
+          goToDetail(id);
+        };
+      });
+      document.querySelectorAll('.btn-buy[data-id]').forEach(el => {
+        el.onclick = function () {
+          const id = parseInt(this.getAttribute('data-id'));
+          openSizeModal(id);
+        };
+      });
+    }
+
+    /* ══════════════════════════════
+       SIZE MODAL
+    ══════════════════════════════ */
+    // Ukuran per tipe produk
+    const sizeMap = {
+      'Football_sepatu': { type: 'Sepatu', sizes: ['39','40','41','42','43','44'], unavail: ['44'] },
+      'Basketball_sepatu': { type: 'Sepatu', sizes: ['39','40','41','42','43','44','45'], unavail: ['45'] },
+      'Running':     { type: 'Sepatu', sizes: ['38','39','40','41','42','43','44'], unavail: [] },
+      'Kemeja':      { type: 'Pakaian', sizes: ['S','M','L','XL','XXL'], unavail: [] },
+      'Kaos':        { type: 'Pakaian', sizes: ['S','M','L','XL','XXL','3XL'], unavail: ['3XL'] },
+      'Celana':      { type: 'Pakaian', sizes: ['28','30','32','34','36','38'], unavail: [] },
+      'Formal':      { type: 'Pakaian', sizes: ['S','M','L','XL','XXL'], unavail: [] },
+      'Smartphone':  { type: 'Variant', sizes: ['128GB','256GB','512GB'], unavail: [] },
+      'Laptop':      { type: 'Variant', sizes: ['8GB/256GB','16GB/512GB','32GB/1TB'], unavail: ['32GB/1TB'] },
+      'Audio':       { type: 'Warna', sizes: ['Hitam','Putih','Biru','Hijau'], unavail: ['Hijau'] },
+      'Aksesoris':   { type: 'Variant', sizes: ['Standar','Premium'], unavail: [] },
+      'Sofa & Kursi':{ type: 'Warna', sizes: ['Abu-abu','Coklat','Biru Navy','Krem'], unavail: [] },
+      'Meja':        { type: 'Ukuran', sizes: ['Kecil (90cm)','Sedang (120cm)','Besar (150cm)'], unavail: [] },
+      'Lemari & Rak':{ type: 'Warna', sizes: ['Natural','Putih','Coklat Tua','Hitam'], unavail: [] },
+      'Kasur & Ranjang':{ type: 'Ukuran', sizes: ['Single','Double','Queen','King'], unavail: [] },
+    };
+
+    // Keyword yang menandakan produk adalah SEPATU (butuh ukuran)
+    const sepatuKeywords = ['sepatu','cleats','cleat','shoe','shoes','sneaker','boost','witness','harden','lebron','ultraboost','gel-nimbus','pegasus','adidas f50','pyrostorm','predator','f50 elite'];
+
+    let currentProductId = null;
+    let selectedSize     = null;
+
+    function isSepatu(product) {
+      const nameLower = product.name.toLowerCase();
+      const descLower = (product.description || '').toLowerCase();
+      return sepatuKeywords.some(k => nameLower.includes(k) || descLower.includes(k));
+    }
+
+    function getSizeConfig(product) {
+      const sub = product.sub;
+
+      // Football: hanya sepatu yang dapat ukuran
+      if (sub === 'Football') {
+        return isSepatu(product)
+          ? sizeMap['Football_sepatu']
+          : null; // null = tidak ada ukuran
+      }
+
+      // Basketball: hanya sepatu yang dapat ukuran
+      if (sub === 'Basketball') {
+        return isSepatu(product)
+          ? sizeMap['Basketball_sepatu']
+          : null;
+      }
+
+      // Badminton & Volleyball: raket/bola tidak perlu ukuran
+      if (sub === 'Badminton' || sub === 'Volleyball') {
+        return null;
+      }
+
+      // Produk lain cek sizeMap
+      return sizeMap[sub] || null;
+    }
+
+    function requireLoginForCartLocal() {
+      if (localStorage.getItem('isLoggedIn') === 'true') return true;
+      requireLoginForCart();
+      return false;
+    }
+
+    function openSizeModal(id) {
+      if (!requireLoginForCartLocal()) return;
+      const p = products.find(x => x.id === id);
+      if (!p) return;
+
+      const cfg = getSizeConfig(p);
+
+      // Produk tanpa ukuran: langsung tambah ke keranjang
+      if (!cfg) {
+        const cartKey = `${p.id}_nosize`;
+        const cart    = getCart();
+        const existing = cart.find(c => c.cartKey === cartKey);
+        if (existing) {
+          existing.qty = (existing.qty || 1) + 1;
+        } else {
+          cart.push({ ...p, qty: 1, size: null, cartKey });
+        }
+        saveCart(cart);
+        updateNav();
+        showNotif(p, null);
+        return;
+      }
+
+      currentProductId = id;
+      selectedSize     = null;
+
+      // Isi konten modal
+      document.getElementById('sm-img').src = fixImagePath(p.image);
+      document.getElementById('sm-img').onerror = function(){ this.src = 'https://placehold.co/70x70/e2e8f0/94a3b8?text=J'; };
+      document.getElementById('sm-name').innerText  = p.name;
+      document.getElementById('sm-price').innerText = 'Rp ' + p.price.toLocaleString('id-ID');
+
+      document.getElementById('sm-size-label').innerText = `Pilih ${cfg.type}`;
+
+      document.getElementById('sm-size-grid').innerHTML = cfg.sizes.map(s => `
+        <div class="size-chip ${cfg.unavail.includes(s) ? 'disabled' : ''}"
+          onclick="${cfg.unavail.includes(s) ? '' : `selectSize('${s}')`}">
+          ${s}
+        </div>
+      `).join('');
+
+      const btn = document.getElementById('sm-confirm');
+      btn.disabled = true;
+      btn.innerText = 'Pilih Ukuran Dulu';
+
+      // Jika hanya 1 ukuran, langsung select
+      if (cfg.sizes.length === 1) {
+        setTimeout(() => selectSize(cfg.sizes[0]), 100);
+      }
+
+      new bootstrap.Modal(document.getElementById('sizeModal')).show();
+    }
+
+    function selectSize(size) {
+      selectedSize = size;
+      document.querySelectorAll('.size-chip').forEach(el => {
+        el.classList.toggle('selected', el.innerText.trim() === size);
+      });
+      const btn = document.getElementById('sm-confirm');
+      btn.disabled = false;
+      btn.innerText = `Tambah ke Keranjang — ${size}`;
+    }
+
+    function confirmAddToCart() {
+      if (!currentProductId || !selectedSize) return;
+      const p = products.find(x => x.id === currentProductId);
+      if (!p) return;
+
+      // Tutup modal ukuran
+      bootstrap.Modal.getInstance(document.getElementById('sizeModal')).hide();
+
+      const cartKey = `${currentProductId}_${selectedSize}`;
+      const cart    = getCart();
+      const existing = cart.find(c => c.cartKey === cartKey);
+      if (existing) {
+        existing.qty = (existing.qty || 1) + 1;
+      } else {
+        cart.push({ ...p, qty: 1, size: selectedSize, cartKey });
+      }
+      saveCart(cart);
+      updateNav();
+      showNotif(p, selectedSize);
+    }
+
+    /* ══════════════════════════════
+       NOTIFIKASI
+    ══════════════════════════════ */
+    function showNotif(item, size) {
+      let container = document.getElementById('cart-notif');
+      if (!container) {
+        container = document.createElement('div');
+        container.id = 'cart-notif';
+        document.body.appendChild(container);
+      }
+      const card = document.createElement('div');
+      card.className = 'notif-card';
+      card.innerHTML = `
+        <img class="notif-img" src="${fixImagePath(item.image)}"
+          onerror="this.src='https://placehold.co/44x44/e2e8f0/94a3b8?text=J';">
+        <div class="notif-body">
+          <div class="notif-label">✔ Ditambahkan ke keranjang</div>
+          <div class="notif-name">${item.name}</div>
+          <div class="notif-meta">${size ? `Ukuran: ${size} · ` : ''}Rp ${item.price.toLocaleString('id-ID')}</div>
+        </div>
+        <div class="notif-icon">🛍️</div>
+        <div class="notif-progress"></div>
+      `;
+      container.appendChild(card);
+      setTimeout(() => {
+        card.classList.add('hide');
+        card.addEventListener('animationend', () => card.remove(), { once: true });
+      }, 2600);
+    }
+
+    function clearCart() {
+      if (!getCart().length) return;
+      JozanAlert.confirm('delete','Kosongkan Keranjang? 🗑','Semua item di keranjang akan dihapus.','Ya, Hapus','Batal')
+      .then(r => { if (r.isConfirmed) { saveCart([]); updateNav(); } });
+    }
+
+    /* ══════════════════════════════
+       SEARCH — hanya mencari di dalam kategori yang sedang dibuka
+       (Sport tetap Sport, Fashion tetap Fashion, dst)
+    ══════════════════════════════ */
+    function searchProduct() {
+      const kw = document.getElementById('searchInput').value.toLowerCase().trim();
+
+      if (!kw) {
+        // Search dikosongkan → balik ke tampilan filter kategori biasa
+        isSearchMode = false;
+        filterBySub(activeSub);
+        return;
+      }
+
+      isSearchMode = true;
+      // Cari hanya di produk milik kategori aktif (filterCat)
+      const filtered = products.filter(p =>
+        p.category.toLowerCase() === filterCat.toLowerCase() &&
+        (
+          p.name.toLowerCase().includes(kw) ||
+          (p.sub || '').toLowerCase().includes(kw) ||
+          (p.category || '').toLowerCase().includes(kw)
+        )
+      );
+      render(filtered);
+    }
+
+    function goToDetail(id) { window.location.href = `description.html?id=${id}`; }
+
+    function safeNav(url) {
+      if (window.self !== window.top) window.top.location.href = url;
+      else window.location.href = url;
+    }
+
+    function updateNav() {
+      var cart  = getCart();
+      var cartCount = cart.reduce(function(a,c){ return a + (c.qty||1); }, 0);
+      var user  = localStorage.getItem('userName');
+      var auth  = document.getElementById('nav-auth');
+      if (!auth) return;
+
+      if (user) {
+        var initial = user.charAt(0).toUpperCase();
+        auth.innerHTML =
+          '<div class="d-flex align-items-center gap-2">' +
+            '<button onclick="safeNav(\'orders.html\')" class="btn-nav-pesanan">📦 Pesanan</button>' +
+            '<button onclick="safeNav(\'cart.html\')" class="btn-cart-index">🛒 <span class="c-dot">' + cartCount + '</span></button>' +
+            '<button onclick="safeNav(\'profile.html\')" class="profile-circle" title="Lihat Profil">' + initial + '</button>' +
+            '<button onclick="logout()" class="btn-nav-logout">LOGOUT</button>' +
+          '</div>';
+      } else {
+        auth.innerHTML =
+          '<a href="login.html" class="btn btn-sm rounded-pill px-4 fw-bold shadow" ' +
+          'style="background:linear-gradient(135deg,#2563eb,#7c3aed);border:none;color:white;text-decoration:none;">LOGIN</a>';
+      }
+    }
+
+    function logout() {
+      Swal.fire({
+        title: 'Keluar dari Jozan Store?',
+        text: 'Sesi kamu akan diakhiri dan kamu perlu login lagi untuk berbelanja.',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonText: 'Ya, Logout',
+        cancelButtonText: 'Batal',
+        confirmButtonColor: '#ef4444',
+        reverseButtons: true,
+      }).then(function(r) {
+        if (r.isConfirmed) {
+          ['userName','isLoggedIn','role','token','userId'].forEach(function(k){ localStorage.removeItem(k); });
+          safeNav('index.html');
+        }
+      });
+    }
+
+    // Tampilkan tombol Manajemen Toko jika seller atau admin
+    function checkSellerNav() {
+      var role = localStorage.getItem('role');
+      var link = document.getElementById('seller-panel-link');
+      if (link && (role === 'seller' || role === 'admin')) {
+        link.style.display = 'inline-flex';
+      }
+    }
+
+    window.__onProductsReady = function() {
+  renderFilters();
+  render();
+  updateNav();
+  checkSellerNav();
+};
+
+window.onload = function() {
+  updateNav();
+  checkSellerNav();
+  // Kalau products sudah ada (dari cache), langsung render
+  if (window.products && window.products.length > 0) {
+    renderFilters();
+    render();
+  }
+  // Kalau belum, __onProductsReady akan dipanggil otomatis oleh product.js
+};
+  </script>
+</body>
+</html>

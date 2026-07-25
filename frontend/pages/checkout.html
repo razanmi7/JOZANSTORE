@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Konfirmasi Pesanan — Jozan Store</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="../js/product.js"></script>
+  <style>
+    :root,[data-theme="light"]{--bg:#f1f5f9;--surface:#fff;--surface-2:#f8fafc;--border:#e2e8f0;--text:#0f172a;--text-sub:#475569;--text-muted:#94a3b8;--primary:#2563eb;--secondary:#7c3aed;--success:#10b981;--danger:#ef4444;--shadow:0 20px 60px rgba(0,0,0,.07);--navbar-bg:rgba(255,255,255,.92);--badge-bg:rgba(37,99,235,.08)}
+    [data-theme="dark"]{--bg:#0a0f1e;--surface:#111827;--surface-2:#1e293b;--border:#1e293b;--text:#f1f5f9;--text-sub:#94a3b8;--text-muted:#475569;--primary:#3b82f6;--secondary:#8b5cf6;--shadow:0 20px 60px rgba(0,0,0,.4);--navbar-bg:rgba(15,23,42,.95);--badge-bg:rgba(59,130,246,.12)}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    body{background:var(--bg);font-family:'Plus Jakarta Sans',sans-serif;color:var(--text);min-height:100vh;transition:background .3s,color .3s}
+    .navbar{background:var(--navbar-bg);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:14px 0;position:sticky;top:0;z-index:100}
+    .navbar-brand{font-weight:900;font-size:1.25rem;letter-spacing:-1px;color:var(--text)!important;text-decoration:none}
+    .navbar-brand span{color:var(--primary)}
+    .nav-right{display:flex;align-items:center;gap:10px}
+    .btn-theme{width:38px;height:38px;border-radius:50%;background:var(--surface-2);border:1.5px solid var(--border);font-size:.9rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s}
+    .btn-back{border:1.5px solid var(--border);color:var(--text-sub);background:var(--surface-2);border-radius:50px;padding:7px 16px;font-size:.8rem;font-weight:700;text-decoration:none;transition:all .2s;display:inline-flex;align-items:center;gap:5px}
+    .btn-back:hover{border-color:var(--primary);color:var(--primary)}
+    /* STEPS */
+    .steps-bar{background:var(--surface);border-bottom:1px solid var(--border);padding:16px 0}
+    .steps{display:flex;align-items:center;justify-content:center;gap:0;max-width:480px;margin:0 auto}
+    .step{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1}
+    .step-circle{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:800;border:2px solid var(--border);background:var(--surface-2);color:var(--text-muted);transition:all .3s}
+    .step.done .step-circle{background:var(--success);border-color:var(--success);color:#fff}
+    .step.active .step-circle{background:linear-gradient(135deg,var(--primary),var(--secondary));border-color:var(--primary);color:#fff;box-shadow:0 4px 14px rgba(37,99,235,.3)}
+    .step-label{font-size:.62rem;font-weight:700;color:var(--text-muted);text-align:center}
+    .step.active .step-label{color:var(--primary)}
+    .step.done .step-label{color:var(--success)}
+    .step-line{flex:1;height:2px;background:var(--border);max-width:48px;margin-bottom:16px}
+    .step-line.done{background:var(--success)}
+    /* PAGE */
+    .page-wrap{padding:32px 0 80px}
+    .page-title{font-weight:900;font-size:1.6rem;letter-spacing:-1px;margin-bottom:6px}
+    .page-sub{font-size:.8rem;color:var(--text-muted);font-weight:500;margin-bottom:28px}
+    /* CARDS */
+    .card-block{background:var(--surface);border-radius:24px;border:1px solid var(--border);box-shadow:var(--shadow);overflow:hidden;margin-bottom:18px;transition:background .3s}
+    .card-head{padding:18px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;background:var(--surface-2)}
+    .card-head-icon{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--primary),var(--secondary));display:flex;align-items:center;justify-content:center;font-size:.88rem;color:#fff;flex-shrink:0}
+    .card-title{font-weight:800;font-size:.92rem;color:var(--text);flex:1}
+    .card-edit{font-size:.72rem;font-weight:700;color:var(--primary);background:var(--badge-bg);border:1px solid rgba(37,99,235,.15);border-radius:50px;padding:4px 12px;text-decoration:none;transition:all .2s}
+    .card-edit:hover{background:rgba(37,99,235,.15)}
+    .card-body{padding:22px 24px}
+    /* ORDER ITEMS */
+    .order-item{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--border)}
+    .order-item:last-child{border-bottom:none;padding-bottom:0}
+    .order-img{width:68px;height:68px;border-radius:14px;object-fit:cover;background:var(--surface-2);border:1px solid var(--border);flex-shrink:0}
+    .order-info{flex:1;min-width:0}
+    .order-name{font-weight:700;font-size:.9rem;color:var(--text);margin-bottom:3px}
+    .order-meta{font-size:.72rem;color:var(--text-muted);font-weight:500}
+    .size-chip{display:inline-flex;align-items:center;gap:4px;background:var(--badge-bg);color:var(--primary);font-size:.68rem;font-weight:800;padding:3px 9px;border-radius:50px;border:1px solid rgba(37,99,235,.15);margin-top:5px}
+    .order-right{text-align:right;flex-shrink:0}
+    .order-price{font-weight:800;color:var(--primary);font-size:.92rem}
+    .order-qty{font-size:.7rem;color:var(--text-muted);font-weight:600;margin-top:2px}
+    /* ADDRESS */
+    .addr-saved{background:var(--surface-2);border:1.5px solid var(--border);border-radius:14px;padding:14px 16px}
+    .addr-row-info{display:flex;align-items:flex-start;gap:10px;font-size:.82rem;color:var(--text-sub);margin-bottom:8px}
+    .addr-row-info:last-child{margin-bottom:0}
+    .addr-row-info .val{font-weight:600;color:var(--text)}
+    .addr-warn{background:rgba(245,158,11,.08);border:1.5px solid rgba(245,158,11,.25);border-radius:12px;padding:12px 16px;font-size:.8rem;color:#92400e;font-weight:600;display:flex;align-items:center;gap:8px}
+    .form-grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .fgroup{display:flex;flex-direction:column;gap:6px;margin-bottom:13px}
+    .fgroup:last-child{margin-bottom:0}
+    .flabel{font-size:.68rem;font-weight:800;color:var(--text-sub);text-transform:uppercase;letter-spacing:.8px}
+    .flabel .req{color:var(--danger)}
+    .finput,.ftextarea{background:var(--surface-2);border:1.5px solid var(--border);border-radius:12px;padding:11px 14px;color:var(--text);font-family:'Plus Jakarta Sans',sans-serif;font-size:.85rem;outline:none;width:100%;transition:border-color .2s,box-shadow .2s}
+    .finput:focus,.ftextarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+    .finput::placeholder,.ftextarea::placeholder{color:var(--text-muted)}
+    .ftextarea{resize:vertical;min-height:80px}
+    /* SHIPPING */
+    .ship-opt{display:flex;align-items:center;gap:12px;background:var(--surface-2);border:1.5px solid var(--border);border-radius:14px;padding:14px 16px;cursor:pointer;transition:all .2s;margin-bottom:10px}
+    .ship-opt:last-child{margin-bottom:0}
+    .ship-opt.selected{border-color:var(--primary);background:rgba(37,99,235,.04)}
+    .ship-name{font-weight:700;font-size:.86rem;color:var(--text)}
+    .ship-est{font-size:.7rem;color:var(--text-muted)}
+    /* SUMMARY */
+    .sum-card{background:var(--surface);border-radius:24px;border:1px solid var(--border);box-shadow:var(--shadow);padding:24px;position:sticky;top:90px;transition:background .3s}
+    .sum-title{font-weight:800;font-size:.92rem;margin-bottom:18px;color:var(--text)}
+    .sum-row{display:flex;justify-content:space-between;align-items:center;font-size:.82rem;color:var(--text-sub);font-weight:600;margin-bottom:10px}
+    .sum-divider{height:1px;background:var(--border);margin:14px 0}
+    .sum-total{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+    .sum-total-label{font-weight:800;font-size:1rem;color:var(--text)}
+    .sum-total-val{font-weight:900;font-size:1.5rem;letter-spacing:-1px;color:var(--primary)}
+    .badge-free{background:#dcfce7;color:#16a34a;font-size:.62rem;font-weight:800;padding:3px 8px;border-radius:50px}
+    .btn-order{width:100%;background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;border:none;border-radius:14px;padding:15px;font-weight:800;font-size:.92rem;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;transition:all .25s;margin-bottom:10px;box-shadow:0 6px 20px rgba(37,99,235,.3)}
+    .btn-order:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(37,99,235,.4)}
+    .btn-back-cart{width:100%;background:var(--surface-2);color:var(--text-sub);border:1.5px solid var(--border);border-radius:14px;padding:12px;font-weight:700;font-size:.82rem;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;text-decoration:none;text-align:center;display:block;transition:all .25s}
+    .btn-back-cart:hover{border-color:var(--primary);color:var(--primary)}
+    .secure-note{text-align:center;font-size:.68rem;color:var(--text-muted);margin-top:14px;line-height:1.6}
+    /* EMPTY */
+    .empty-box{text-align:center;padding:70px 24px}
+    .empty-icon{font-size:3rem;margin-bottom:16px}
+    .empty-title{font-size:1rem;font-weight:800;color:var(--text);margin-bottom:8px}
+    .empty-sub{font-size:.8rem;color:var(--text-muted);margin-bottom:24px}
+    /* MOBILE */
+    @media(max-width:768px){
+      .page-wrap{padding:20px 0 60px}
+      .page-title{font-size:1.25rem}
+      .sum-card{position:static}
+      .card-body{padding:16px 18px}
+      .card-head{padding:14px 18px}
+      .form-grid2{grid-template-columns:1fr}
+    }
+
+    /* ── Universal Back Button ── */
+    .btn-back, .btn-back-nav, .btn-back-cart, .back-link {
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 8px !important;
+      padding: 9px 18px !important;
+      border-radius: 999px !important;
+      font-size: .78rem !important;
+      font-weight: 700 !important;
+      text-decoration: none !important;
+      border: 1.5px solid var(--border) !important;
+      background: var(--surface-2) !important;
+      color: var(--text-sub) !important;
+      backdrop-filter: blur(12px) !important;
+      transition: all .25s cubic-bezier(.34,1.3,.64,1) !important;
+      cursor: pointer !important;
+      letter-spacing: .01em !important;
+      position: relative !important;
+      overflow: hidden !important;
+    }
+    .btn-back::before, .btn-back-nav::before, .btn-back-cart::before, .back-link::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(128,128,128,0.08), transparent);
+      opacity: 0; transition: opacity .25s;
+    }
+    .btn-back:hover, .btn-back-nav:hover, .btn-back-cart:hover, .back-link:hover {
+      color: var(--primary) !important;
+      border-color: var(--primary) !important;
+      background: var(--badge-bg) !important;
+      transform: translateX(-3px) !important;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.25) !important;
+    }
+    .btn-back:hover::before, .btn-back-nav:hover::before,
+    .btn-back-cart:hover::before, .back-link:hover::before { opacity: 1; }
+    /* Arrow icon inside */
+    .btn-back .arrow-ico, .btn-back-nav .arrow-ico,
+    .btn-back-cart .arrow-ico, .back-link .arrow-ico {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 22px; height: 22px; border-radius: 50%;
+      background: var(--border);
+      font-style: normal; font-size: .85rem;
+      transition: transform .25s cubic-bezier(.34,1.3,.64,1);
+      flex-shrink: 0;
+    }
+    .btn-back:hover .arrow-ico, .btn-back-nav:hover .arrow-ico,
+    .btn-back-cart:hover .arrow-ico, .back-link:hover .arrow-ico {
+      transform: translateX(-4px);
+      background: var(--badge-bg);
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="container">
+      <a class="navbar-brand" href="index.html">JOZANSTORE<span>.</span></a>
+      <div class="nav-right">
+        <button class="btn-theme" id="themeBtn" onclick="toggleTheme()">🌙</button>
+        <a class="btn-back" href="cart.html"><span class="arrow-ico">←</span> Keranjang</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="steps-bar">
+    <div class="container">
+      <div class="steps">
+        <div class="step done"><div class="step-circle">✓</div><div class="step-label">Keranjang</div></div>
+        <div class="step-line done"></div>
+        <div class="step active"><div class="step-circle">2</div><div class="step-label">Konfirmasi</div></div>
+        <div class="step-line"></div>
+        <div class="step"><div class="step-circle">3</div><div class="step-label">Pembayaran</div></div>
+        <div class="step-line"></div>
+        <div class="step"><div class="step-circle">4</div><div class="step-label">Selesai</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="page-wrap">
+    <div class="container" id="root"></div>
+  </div>
+
+  <script src="../js/swal-theme.js"></script>
+  <script src="../js/auth-guard.js"></script>
+<script>
+    /* AUTH GUARD */
+    (function(){
+      if (localStorage.getItem('isLoggedIn') !== 'true') {
+        localStorage.setItem('redirectAfterLogin', 'checkout.html');
+        window.location.href = 'login.html';
+      }
+    })();
+
+    /* THEME */
+    function toggleTheme(){const h=document.documentElement,n=h.getAttribute('data-theme')==='dark'?'light':'dark';h.setAttribute('data-theme',n);localStorage.setItem('theme',n);document.getElementById('themeBtn').textContent=n==='dark'?'☀️':'🌙';}
+    (function(){const t=localStorage.getItem('theme')||'light';document.documentElement.setAttribute('data-theme',t);document.addEventListener('DOMContentLoaded',()=>{const b=document.getElementById('themeBtn');if(b)b.textContent=t==='dark'?'☀️':'🌙';});})();
+
+    /* DATA */
+    const getCartStorageKey = () => { const u = localStorage.getItem('userId'); return u ? `jozanCart_${u}` : 'jozanCart_guest'; };
+    const getCart = () => JSON.parse(localStorage.getItem(getCartStorageKey())||'[]');
+    const fixImg  = s => !s?'https://placehold.co/68x68/e2e8f0/94a3b8?text=J':s.startsWith('http')||s.startsWith('../')?s:'../'+s;
+
+    const uName    = localStorage.getItem('userName') || '';
+    const profileCache = (typeof getProfile === 'function') ? getProfile() : {};
+    const uPhone   = profileCache.phone   || '';
+    const uAddress = profileCache.address || '';
+
+    /* RENDER */
+    function render() {
+      const cart = getCart();
+      const root = document.getElementById('root');
+      if (!cart.length) {
+        root.innerHTML = `<div class="card-block"><div class="empty-box"><div class="empty-icon">🛒</div><div class="empty-title">Keranjang Kosong</div><div class="empty-sub">Tambahkan produk ke keranjang terlebih dahulu</div><a href="catalog.html" style="background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;border-radius:50px;padding:12px 28px;font-weight:800;font-size:.88rem;text-decoration:none;display:inline-block;">Belanja Sekarang</a></div></div>`;
+        return;
+      }
+
+      const selKeys = JSON.parse(sessionStorage.getItem('checkoutSelected')||'null');
+      const items   = selKeys ? cart.filter(c => selKeys.includes(c.cartKey||c.id+'_nosize')) : cart;
+      if (!items.length) { root.innerHTML = `<div class="card-block"><div class="empty-box"><div class="empty-icon">📦</div><div class="empty-title">Tidak ada item dipilih</div><div class="empty-sub">Kembali ke keranjang dan pilih item.</div><a href="cart.html" class="btn-back-cart" style="display:inline-block;width:auto;padding:12px 28px;margin-top:8px;"><span class="arrow-ico">←</span> Kembali</a></div></div>`; return; }
+
+      let subtotal = 0;
+      items.forEach(i => subtotal += i.price*(i.qty||1));
+
+      const itemsHtml = items.map(i => `
+        <div class="order-item">
+          <img class="order-img" src="${fixImg(i.image)}" onerror="this.src='https://placehold.co/68x68/e2e8f0/94a3b8?text=J'">
+          <div class="order-info">
+            <div class="order-name">${i.name}</div>
+            <div class="order-meta">${i.sub||i.category||''}</div>
+            ${i.size?`<div class="size-chip">📏 ${i.size}</div>`:''}
+          </div>
+          <div class="order-right">
+            <div class="order-price">Rp ${(i.price*(i.qty||1)).toLocaleString('id-ID')}</div>
+            <div class="order-qty">x${i.qty||1}</div>
+          </div>
+        </div>`).join('');
+
+      const addrDisplay = (uPhone||uAddress) ? `
+        <div class="addr-saved">
+          ${uName   ?`<div class="addr-row-info"><span>👤</span><span class="val">${uName}</span></div>`:''}
+          ${uPhone  ?`<div class="addr-row-info"><span>📱</span><span class="val">${uPhone}</span></div>`:''}
+          ${uAddress?`<div class="addr-row-info"><span>📍</span><span class="val">${uAddress}</span></div>`:''}
+        </div>` : `<div class="addr-warn">⚠️ Belum ada alamat tersimpan. Isi form di bawah.</div>`;
+
+      const sumRows = items.map(i => `
+        <div class="sum-row">
+          <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:155px;">${i.name}${i.size?' ('+i.size+')':''} x${i.qty||1}</span>
+          <span>Rp ${(i.price*(i.qty||1)).toLocaleString('id-ID')}</span>
+        </div>`).join('');
+
+      root.innerHTML = `
+        <h1 class="page-title">📋 Konfirmasi Pesanan</h1>
+        <p class="page-sub">Periksa detail pesananmu sebelum lanjut ke pembayaran</p>
+        <div class="row g-4 align-items-start">
+          <div class="col-lg-7">
+
+            <div class="card-block">
+              <div class="card-head"><div class="card-head-icon">🛍️</div><div class="card-title">Produk Dipesan (${items.length} item)</div></div>
+              <div class="card-body">${itemsHtml}</div>
+            </div>
+
+            <div class="card-block">
+              <div class="card-head"><div class="card-head-icon">📍</div><div class="card-title">Alamat Pengiriman</div><a href="profile.html" class="card-edit">✏️ Edit Profil</a></div>
+              <div class="card-body">
+                ${addrDisplay}
+                <div style="height:16px;"></div>
+                <div style="font-size:.7rem;font-weight:800;color:var(--text-muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:12px;">${uAddress?'Atau Gunakan Alamat Lain:':'Isi Alamat Pengiriman:'}</div>
+                <div class="form-grid2">
+                  <div class="fgroup"><label class="flabel">Nama Penerima <span class="req">*</span></label><input type="text" id="rcvName" class="finput" placeholder="Nama lengkap" value="${uName}"></div>
+                  <div class="fgroup"><label class="flabel">No. Telepon <span class="req">*</span></label><input type="tel" id="rcvPhone" class="finput" placeholder="08xxxxxxxxxx" value="${uPhone}"></div>
+                </div>
+                <div class="fgroup"><label class="flabel">Alamat Lengkap <span class="req">*</span></label><textarea id="rcvAddress" class="ftextarea" placeholder="Jl. Nama, RT/RW, Kelurahan, Kecamatan, Kota, Provinsi, Kode Pos">${uAddress}</textarea></div>
+                <div class="form-grid2">
+                  <div class="fgroup"><label class="flabel">Kota</label><input type="text" id="rcvCity" class="finput" placeholder="cth: Jakarta Selatan"></div>
+                  <div class="fgroup"><label class="flabel">Kode Pos</label><input type="text" id="rcvPostal" class="finput" placeholder="cth: 12345" maxlength="5"></div>
+                </div>
+                <div class="fgroup"><label class="flabel">Catatan Kurir</label><input type="text" id="rcvNote" class="finput" placeholder="cth: Pagar biru, depan minimarket"></div>
+              </div>
+            </div>
+
+            <div class="card-block">
+              <div class="card-head"><div class="card-head-icon">🚚</div><div class="card-title">Metode Pengiriman</div></div>
+              <div class="card-body">
+                ${[{id:'jne',n:'JNE REG',e:'2–3 hari kerja'},{id:'jnt',n:'J&T Express',e:'1–2 hari kerja'},{id:'sicepat',n:'SiCepat BEST',e:'1–2 hari kerja'}].map((s,i)=>`
+                  <label class="ship-opt${i===0?' selected':''}" id="ship-${s.id}" onclick="pickShip(this,'${s.id}')">
+                    <input type="radio" name="ship" value="${s.id}" ${i===0?'checked':''} style="accent-color:var(--primary);width:16px;height:16px;">
+                    <div style="flex:1;"><div class="ship-name">${s.n}</div><div class="ship-est">Estimasi ${s.e}</div></div>
+                    <span class="badge-free">GRATIS</span>
+                  </label>`).join('')}
+              </div>
+            </div>
+
+          </div>
+          <div class="col-lg-5">
+            <div class="sum-card">
+              <div class="sum-title">📋 Ringkasan Pesanan</div>
+              ${sumRows}
+              <div class="sum-divider"></div>
+              <div class="sum-row"><span>Subtotal</span><span>Rp ${subtotal.toLocaleString('id-ID')}</span></div>
+              <div class="sum-row"><span>Ongkos Kirim</span><span class="badge-free">GRATIS</span></div>
+              <div class="sum-row"><span>Pajak & Admin</span><span class="badge-free">GRATIS</span></div>
+              <div class="sum-divider"></div>
+              <div class="sum-total"><span class="sum-total-label">Total</span><span class="sum-total-val">Rp ${subtotal.toLocaleString('id-ID')}</span></div>
+              <button class="btn-order" onclick="sendOrder()">
+                💳 Lanjut ke Pembayaran
+              </button>
+              <a href="cart.html" class="btn-back-cart"><span class="arrow-ico">←</span> Kembali ke Keranjang</a>
+              <div class="secure-note">🔒 Pembayaran aman · SSL 256-bit · Semua metode tersedia<br>Produk 100% original & bergaransi resmi</div>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function pickShip(el, id) {
+      document.querySelectorAll('.ship-opt').forEach(e => e.classList.remove('selected'));
+      el.classList.add('selected');
+      el.querySelector('input').checked = true;
+    }
+
+    function sendOrder() {
+      const name    = document.getElementById('rcvName')?.value.trim();
+      const phone   = document.getElementById('rcvPhone')?.value.trim();
+      const address = document.getElementById('rcvAddress')?.value.trim();
+      const city    = document.getElementById('rcvCity')?.value.trim();
+      const postal  = document.getElementById('rcvPostal')?.value.trim();
+      const note    = document.getElementById('rcvNote')?.value.trim();
+      const ship    = document.querySelector('input[name="ship"]:checked')?.value || 'jne';
+      const shipLabel = {jne:'JNE REG',jnt:'J&T Express',sicepat:'SiCepat BEST'}[ship]||'JNE REG';
+
+      if (!name || !phone || !address) {
+        JozanAlert.alert('warning','Data Pengiriman Belum Lengkap! 📦','Nama, nomor telepon, dan alamat wajib diisi.');
+        return;
+      }
+
+      const selKeys = JSON.parse(sessionStorage.getItem('checkoutSelected')||'null');
+      const cart    = getCart();
+      const items   = selKeys ? cart.filter(c => selKeys.includes(c.cartKey||c.id+'_nosize')) : cart;
+      let subtotal = 0;
+      items.forEach(i => { subtotal += i.price*(i.qty||1); });
+
+      // Simpan alamat ke cache profil per-user, dan sinkronkan ke server
+      // supaya tersimpan permanen (bukan lagi ke key lama userPhone/userAddress)
+      if (typeof saveProfile === 'function') {
+        saveProfile({ phone, address });
+      }
+      const token = localStorage.getItem('token');
+      if (token) {
+        fetch(`${API}/auth/me`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+          body: JSON.stringify({ phone, address }),
+        }).catch(() => { /* gagal sync ke server tidak menghentikan proses checkout */ });
+      }
+
+      // Simpan pendingOrder ke sessionStorage lalu ke payment page
+      const pendingOrder = {
+        items, subtotal, total: subtotal,
+        name, phone, address, city, postal, note,
+        shipping: shipLabel
+      };
+      sessionStorage.setItem('pendingOrder', JSON.stringify(pendingOrder));
+
+      window.location.href = 'payment.html';
+    }
+
+    render();
+  </script>
+</body>
+</html>

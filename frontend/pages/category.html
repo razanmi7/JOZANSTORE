@@ -1,0 +1,26 @@
+<script>
+const list = document.getElementById("list");
+const title = document.getElementById("title");
+
+const category = localStorage.getItem("category");
+
+title.innerText = "Kategori: " + category;
+
+const filtered = products.filter(p => p.category === category);
+
+list.innerHTML = "";
+
+filtered.forEach(p => {
+  list.innerHTML += `
+    <div class="col-md-4">
+      <div class="card product-card mb-4">
+        <img src="${p.image}" class="card-img-top">
+        <div class="card-body text-center">
+          <h5>${p.name}</h5>
+          <p class="price">Rp ${p.price}</p>
+        </div>
+      </div>
+    </div>
+  `;
+});
+</script>
