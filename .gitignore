@@ -1,5 +1,21 @@
+# Backend
 backend/.env
 backend/node_modules/
+
+# Frontend
 frontend/node_modules/
 
+# Uploads
 uploads/
+
+# VS Code
+.vscode/
+frontend/.vscode/
+backend/.vscode/
+
+# Logs
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
